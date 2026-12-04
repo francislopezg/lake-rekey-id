@@ -1298,7 +1298,7 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The Lightweight Authenticated Key Exchange (LAKE) protocol <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> provides an efficient means of authenticating two endopoints and establishing shared keying material. Applications may require periodic renewal of this keying material without incurring the cost of a new authenticated key exchange. This can be particularly relevant in constrained environments, where computational and communication resources are limited. Moreover, authenticated key exchanges employing Post-Quantum Cryptography (PQC) may introduce additional computational and communication overhead. Refreshing the keying material of an existing LAKE session can therefore reduce the need for repeated full authenticated key exchanges, while retaining the authentication established by the initial exchange.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-1">The Lightweight Authenticated Key Exchange (LAKE) protocol <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> provides an efficient means of authenticating two endpoints and establishing shared keying material. Applications may require periodic renewal of this keying material without incurring the cost of a new authenticated key exchange. This can be particularly relevant in constrained environments, where computational and communication resources are limited. Moreover, authenticated key exchanges employing Post-Quantum Cryptography (PQC) may introduce additional computational and communication overhead. Refreshing the keying material of an existing LAKE session can therefore reduce the need for repeated full authenticated key exchanges, while retaining the authentication established by the initial exchange.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">Appendix H of <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> defines LAKE_KeyUpdate (named EDHOC_KeyUpdate in that RFC), which updates PRK_out using an application-specific context. However, this function does not define a mechanism for establishing that context between the authenticated endpoints. LAKE-Rekey specifies such a mechanism through an exchange of fresh contributions between the endpoints.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">A two-message key update mechanism for EDHOC, called EDHOC-Rekey, was proposed and evaluated in <span>[<a href="#EDHOC-REKEY" class="cite xref">EDHOC-REKEY</a>]</span>. This document adapts that approach to the generic additional-message mechanism specified in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. Rather than defining dedicated rekey messages and message protection keys, LAKE-Rekey uses a single EAD item (REKEY_EAD) carried in two successive additional LAKE messages (message_n and message_(n+1)).<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">Two rekeying variants are defined: one based on ephemeral Diffie-Hellman (DH) and another based on nonces. The DH-based variant introduces a new shared secret into the key update, whereas the nonce-based variant avoids public-key operations. This two-variant design provides a trade-off between security and performance, reflecting approaches found in established mechanisms such as the IKEv2 Child SA rekeying, which supports an optional DH exchange, as well as lightweight key update mechanisms such as the nonce-based approach defined in OSCORE-KUDOS.<a href="#section-1-4" class="pilcrow">¶</a></p>
@@ -1317,7 +1317,8 @@ described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</s
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <p id="section-2-2">This document uses the terminology of <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> and <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, including LAKE_KDF, LAKE_Exporter and LAKE_KeyUpdate. The corresponding functions in RFC 9528 are named EDHOC_KDF, EDHOC_Exporter and EDHOC_KeyUpdate. CBOR, CBOR Sequences, COSE and CDDL are specified in <span>[<a href="#RFC8949" class="cite xref">RFC8949</a>]</span>, <span>[<a href="#RFC8742" class="cite xref">RFC8742</a>]</span>, <span>[<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>, <span>[<a href="#RFC9053" class="cite xref">RFC9053</a>]</span> and <span>[<a href="#RFC8610" class="cite xref">RFC8610</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <p id="section-2-3">The Initiator (I) and Responder (R) are the endpoints in the initial full LAKE exchange. These roles are preserved during LAKE-Rekey: the Initiator sends the odd-numbered request and the Responder sends the following even-numbered response, in accordance with Section 4.1 of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>.<a href="#section-2-3" class="pilcrow">¶</a></p>
-<p id="section-2-4">The terms current and new refer to the keying material immediately before and after a particular rekey exchange, respectively. Both messages of a rekey exchange are protected using the current PRK_exporter.<a href="#section-2-4" class="pilcrow">¶</a></p>
+<p id="section-2-4">The terms current and new denote the keying material immediately before and after a given rekey exchange, respectively. Both messages of a rekey exchange are protected using the current PRK_exporter.<a href="#section-2-4" class="pilcrow">¶</a></p>
+<p id="section-2-5">A LAKE session is the association between the Initiator and the Responder that results from a successful initial LAKE exchange, together with all keying material generations derived from it using LAKE-Rekey.<a href="#section-2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="protocol">
@@ -1330,11 +1331,11 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <h3 id="name-rekey-application-profile">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-rekey-application-profile" class="section-name selfRef">Rekey Application Profile</a>
         </h3>
-<p id="section-3.1-1">LAKE-Rekey requires a successful initial LAKE exchange and support for additional LAKE messages. For the methods defined in <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> and <span>[<a href="#EDHOC-PSK" class="cite xref">EDHOC-PSK</a>]</span>, message_4 <span class="bcp14">MUST</span> be used. The Initiator <span class="bcp14">MUST</span> successfully process message_4 before initiating the first rekeying exchange.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.1-2">For the AuthKEM method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the Responder <span class="bcp14">MUST</span> send an additional message_6 (TBD) after successfully processing message_5_KEM. The Initiator <span class="bcp14">MUST</span> successfully process message_6 before initiating the first rekeying exchange.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
-<p id="section-3.1-3">The endpoints establish whether LAKE-Rekey is enabled and select a single rekey variant using REKEY_EAD in message_2 and message_3, as specified in <a href="#negotiation" class="auto internal xref">Section 3.2</a>. The selected variant is used for all rekey exchanges within the LAKE session. Changing the variant requires a new full LAKE exchange.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.1-4">LAKE-Rekey <span class="bcp14">MUST</span> use the AEAD and hash algorithms specified by the cipher suite selected during the initial LAKE exchange. For the DH-based rekeying variant, the DH algorithm is negotiated using REKEY_EAD in EAD_2 and EAD_3, as specified in <a href="#rekey-proposal" class="auto internal xref">Section 5.1</a> and <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>, respectively.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
-<p id="section-3.1-5">This application profile specifies the permitted nonce lengths and operational limits on additional messages.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
+<p id="section-3.1-1">LAKE-Rekey requires a successful initial LAKE exchange and support for additional LAKE messages. This section defines the application profile, in terms of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, for LAKE-Rekey.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-2">For the methods defined in <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span> and <span>[<a href="#EDHOC-PSK" class="cite xref">EDHOC-PSK</a>]</span>, message_4 <span class="bcp14">MUST</span> be used. The Initiator <span class="bcp14">MUST</span> successfully process message_4 before initiating the first rekeying exchange.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1-3">For the AuthKEM method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the Responder <span class="bcp14">MUST</span> send an additional message_6 after successfully processing message_5_KEM. The Initiator <span class="bcp14">MUST</span> successfully process message_6 before initiating the first rekeying exchange.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">The endpoints establish whether LAKE-Rekey is enabled and select a single rekey variant using REKEY_EAD in message_2 and message_3, as specified in <a href="#negotiation" class="auto internal xref">Section 3.2</a>. The selected variant applies to all rekey exchanges in the LAKE session and <span class="bcp14">MUST NOT</span> be changed within it. Changing the variant requires a new full LAKE exchange.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<p id="section-3.1-5">LAKE-Rekey <span class="bcp14">MUST</span> use the AEAD and hash algorithms of the cipher suite selected during the initial LAKE exchange. For the DH-based variant, the ECDH curve is negotiated using REKEY_EAD in EAD_2 and EAD_3, as specified in <a href="#rekey-proposal" class="auto internal xref">Section 5.1</a> and <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="negotiation">
@@ -1342,25 +1343,25 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <h3 id="name-enabling-lake-rekey">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-enabling-lake-rekey" class="section-name selfRef">Enabling LAKE-Rekey</a>
         </h3>
-<p id="section-3.2-1">The Responder indicates its willingness to use LAKE-Rekey by including REKEY_EAD in EAD_2, as specified in <a href="#rekey-proposal" class="auto internal xref">Section 5.1</a>. The Initiator indicates its acceptance by including REKEY_EAD in EAD_3, as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>. The Initiator <span class="bcp14">MUST</span> select a variant that it supports and that is permitted by its local policy and the selected cipher suite.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">The Responder indicates its willingness to use LAKE-Rekey by including REKEY_EAD in EAD_2, as specified in <a href="#rekey-proposal" class="auto internal xref">Section 5.1</a>. The Initiator indicates its acceptance by including REKEY_EAD in EAD_3, as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>. The Initiator selects a variant that was proposed by the Responder, that it supports, and that is permitted by its local policy and the selected cipher suite, as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints that do not implement LAKE-Rekey to ignore the offer. If REKEY_EAD is absent from either EAD_2 or EAD_3, LAKE-Rekey is not enabled for the session.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <p id="section-3.2-3"><a href="#fig-negotiation" class="auto internal xref">Figure 1</a> illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder offers both rekeying variants and two DH algorithms, X25519 and P-256 (rekey_proposal = [2, 4, 1]). The Initiator selects the DH-based variant with X25519 (rekey_variant = [1, 4]). The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds).<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-negot"></span><div id="fig-negotiation">
 <figure id="figure-1">
           <div class="alignLeft art-text artwork" id="section-3.2-4.1">
 <pre>
-Initiator                                           Responder
-    |                                                    |
-    |                    message_1                       |
-    |---------------------------------------------------&gt;|
-    |    message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
-    |&lt;---------------------------------------------------|
-    |     message_3: EAD_3(rekey_variant{[1, 4]})        |
-    |---------------------------------------------------&gt;|
-    | message_4: EAD_4(rekey_policy{[86400, 3600]})      |
-    |&lt;---------------------------------------------------|
-    |                                                    |
-    |        DH-based rekeying with X25519 enabled       |
+Initiator                                            Responder
+    |                                                     |
+    |                     message_1                       |
+    |----------------------------------------------------&gt;|
+    |     message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
+    |&lt;----------------------------------------------------|
+    |       message_3: EAD_3(rekey_variant{[1, 4]})       |
+    |----------------------------------------------------&gt;|
+    |    message_4: EAD_4(rekey_policy{[86400, 3600]})    |
+    |&lt;----------------------------------------------------|
+    |                                                     |
+    |        DH-based rekeying with X25519 enabled        |
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
@@ -1376,7 +1377,7 @@ Initiator                                           Responder
         </h3>
 <p id="section-3.3-1">A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>. Both messages are protected using the PRK_exporter derived from the same current PRK_out.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.3-2">In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.3-3">For methods with n = 4, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For AuthKEM, the first rekey exchange consists of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> remain applicable. <a href="#fig-rekey" class="auto internal xref">Figure 2</a> shows an example where the rekey begins with n=5.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> remain applicable. <a href="#fig-rekey" class="auto internal xref">Figure 2</a> shows an example where the rekey begins with n=5.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-messa"></span><div id="fig-rekey">
 <figure id="figure-2">
           <div class="alignLeft art-text artwork" id="section-3.3-4.1">
@@ -1389,34 +1390,33 @@ Initiator                                           Responder
     |                                                    |
     |                 Application traffic                |
     |                                                    |
-    |          AEAD(EAD_5 = rekey_request { V_I })       |
+    |          AEAD(EAD_5 = rekey_request{ V_I })        |
     |---------------------------------------------------&gt;|
     |                     message_5                      |
     |                                                    |
-    |                               Compose message_6    |
-    |                           with current PRK_exporter|
-    |                                      LAKE_KeyUpdate|
-    |                                         new PRK_out|
-    |                                    new PRK_exporter|
+    |        Compose message_6 with current PRK_exporter |
+    |                                LAKE_KeyUpdate:     |
+    |                                 - new PRK_out      |
+    |                                 - new PRK_exporter |
     |                                                    |
-    |          AEAD(EAD_6 = rekey_response { V_R })      |
+    |          AEAD(EAD_6 = rekey_response{ V_R })       |
     |&lt;---------------------------------------------------|
     |                     message_6                      |
     |                                                    |
     | Process message_6 with current PRK_exporter        |
-    | LAKE_KeyUpdate                                     |
-    | new PRK_out                                        |
-    | new PRK_exporter                                   |
+    | LAKE_KeyUpdate:                                    |
+    |  - new PRK_out                                     |
+    |  - new PRK_exporter                                |
     |                                                    |
     |                 Application traffic                |
     |                                                    |
 </pre>
 </div>
 <figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
-<a href="#name-example-of-lake-rekey-messa" class="selfRef">Example of LAKE-Rekey message flow with n=5 (methods 0-3 and EDHOC-PSK)</a>
+<a href="#name-example-of-lake-rekey-messa" class="selfRef">Example of LAKE-Rekey message flow with n=5 (methods 0-3 and LAKE-PSK)</a>
           </figcaption></figure>
 </div>
-<p id="section-3.3-5"><a href="#fig-iterations" class="auto internal xref">Figure 3</a> illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.3-5"><a href="#fig-iterations" class="auto internal xref">Figure 3</a> illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update for the case with n=5. PRK_exporter[0] results from the initial LAKE exchange, and each successful rekeying exchange produces the next generation of PRK_exporter.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
 <span id="name-successive-lake-rekey-excha"></span><div id="fig-iterations">
 <figure id="figure-3">
           <div class="alignLeft art-text artwork" id="section-3.3-6.1">
@@ -1426,10 +1426,12 @@ Initiator                                           Responder
     message_5, message_6      PRK_exporter[0]
                |
          LAKE_KeyUpdate
+               |
                v
     message_7, message_8      PRK_exporter[1]
                |
          LAKE_KeyUpdate
+               |
                v
     message_9, message_10     PRK_exporter[2]
                |
