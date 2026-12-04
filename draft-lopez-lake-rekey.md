@@ -8,7 +8,7 @@ submissiontype: IETF
 consensus: true
 v: 3
 area: "Security"
-workgroup: LAKE Working Group
+workgroup: "Lightweight Authenticated Key Exchange"
 keyword:
  - LAKE
  - rekeying
