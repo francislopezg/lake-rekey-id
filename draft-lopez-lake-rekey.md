@@ -1,3 +1,4 @@
+---
 title: Re-keying Mechanism for LAKE
 abbrev: LAKE-Rekey
 category: std
@@ -42,7 +43,7 @@ author:
     org: University of Murcia
     country: Spain
     email: i.alvarezbelotto@um.es
-	
+
 normative:
   RFC2119:
   RFC8174:
@@ -103,7 +104,7 @@ Appendix H of {{RFC9528}} defines LAKE_KeyUpdate (named EDHOC_KeyUpdate in that 
 
 A two-message key update mechanism for EDHOC, called EDHOC-Rekey, was proposed and evaluated in {{EDHOC-REKEY}}. This document adapts that approach to the generic additional-message mechanism specified in {{ADDITIONAL-MESSAGES}}. Rather than defining dedicated rekey messages and message protection keys, LAKE-Rekey uses a single EAD item (REKEY_EAD) carried in two successive additional LAKE messages (message_n and message_(n+1)).
 
-Two variants are defined: one based on ephemeral Diffie-Hellman (DH), and another based on nonces. The former introduces a new shared secret into the key update; the latter avoids public-key operations. The distinction is motivated in part by the optional DH exchange in the rekeying of IKEv2 Child SAs {{RFC7296}} and by lightweight key update mechanisms such as OSCORE KUDOS {{KUDOS}}. 
+Two variants are defined: one based on ephemeral Diffie-Hellman (DH), and another based on nonces. The former introduces a new shared secret into the key update; the latter avoids public-key operations. The distinction is motivated in part by the optional DH exchange in the rekeying of IKEv2 Child SAs {{RFC7296}} and by lightweight key update mechanisms such as OSCORE-KUDOS {{KUDOS}}.
 
 LAKE-Rekey operates on LAKE keying material and is independent of the protocol using that material. The need to refresh keying material may arise from the security requirements, lifetime policies, or key usage limits of protocols relying on LAKE for key establishment, such as OSCORE {{RFC8613}} or IEEE 802.15.4 through the use of LAKE as a Key Management Protocol (KMP) in {{IEEE802.15.9a}}.
 
@@ -137,7 +138,7 @@ This application profile specifies the permitted nonce lengths and operational l
 
 The Responder indicates its willingness to use LAKE-Rekey by including REKEY_EAD in EAD_2, as specified in {{rekey-proposal}}. The Initiator indicates its acceptance by including REKEY_EAD in EAD_3, as specified in {{rekey-variant}}. The Initiator MUST select a variant that it supports and that is permitted by its local policy and the selected cipher suite.
 
-REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints that do not implement LAKE-Rekey to ignore the offer. If REKEY_EAD is absent from either EAD_2 or EAD_3, LAKE-Rekey is not enabled for the session. 
+REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints that do not implement LAKE-Rekey to ignore the offer. If REKEY_EAD is absent from either EAD_2 or EAD_3, LAKE-Rekey is not enabled for the session.
 
 {{fig-negotiation}} illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder offers both rekeying variants and two DH algorithms, X25519 and P-256 (rekey_proposal = [2, 4, 1]). The Initiator selects the DH-based variant with X25519 (rekey_variant = [1, 4]). The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds).
 
@@ -159,7 +160,7 @@ Initiator                                           Responder
 
 ## Message Flow {#message-flow}
 
-A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, as specified in {{rekey-response}}. Both messages are protected using the PRK_exporter derived from the same current PRK_out. 
+A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, as specified in {{rekey-response}}. Both messages are protected using the PRK_exporter derived from the same current PRK_out.
 
 In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.
 
@@ -225,10 +226,7 @@ LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of {{ADDITIONAL-MESS
 
 ## Context for LAKE_KeyUpdate {#update-context}
 
-The context follows the approach of EDHOC-Rekey
-{{EDHOC-REKEY}}, in which a transcript hash binds
-the rekey exchange to the new PRK_out and the DH
-variant additionally includes the new shared secret.
+The context follows the approach of EDHOC-Rekey {{EDHOC-REKEY}}, in which a transcript hash binds the rekey exchange to the new PRK_out and the DH variant additionally includes the new shared secret.
 
 ~~~~
 TH_n = H(EAD_n)
@@ -249,8 +247,7 @@ context = << TH_(n+1), G_X'Y' >>
 context = << TH_(n+1) >>
 ~~~~
 
-The context passed to LAKE_KeyUpdate is the encoded
-CBOR sequence.
+The context passed to LAKE_KeyUpdate is the corresponding encoded CBOR sequence.
 
 ## New PRK_out and PRK_exporter
 
@@ -444,7 +441,7 @@ The content of rekey_response is determined by the previously selected rekeying 
 
 ## Common Processing Rules
 
-REKEY_EAD MUST NOT appear more than once in the same message. During the initial LAKE exchange, REKEY_EAD is non-critical. If it is not recognized, it is ignored and LAKE-Rekey is disabled. A failure to process rekey_variant is handled as specified in {{rekey-variant}}. 
+REKEY_EAD MUST NOT appear more than once in the same message. During the initial LAKE exchange, REKEY_EAD is non-critical. If it is not recognized, it is ignored and LAKE-Rekey is disabled. A failure to process rekey_variant is handled as specified in {{rekey-variant}}.
 
 During a rekeying exchange, REKEY_EAD MUST be critical when present. If REKEY_EAD is absent from a message expected to carry a rekey_request, or if REKEY_EAD is malformed, non-critical, present in an unexpected message, or incompatible with the selected variant, the receiving endpoint MUST send a LAKE error message and abort the LAKE session, as specified in {{ADDITIONAL-MESSAGES}}. The absence of REKEY_EAD from a successfully authenticated and processed message_(n+1) in response to a rekey_request is handled as specified in {{rekey-response}} and is not a processing error.
 
@@ -513,7 +510,7 @@ The offer and selection carried in EAD_2 and EAD_3 are cryptographically protect
 
 Both variants evolve the PRK_out through a one-way key derivation function. Subject to secure removal of obsolete keying material, compromise of a later root does not directly reveal earlier roots.
 
-The DH variant incorporates a freshly established shared secret. Against an attacker that learns the preceding PRK_out but does not learn the fresh DH shared secret or either ephemeral private key, the DH contribution can protect the new PRK_out from derivation, assuming the security of the DH algorithm and the KDF construction. 
+The DH variant incorporates a freshly established shared secret. Against an attacker that learns the preceding PRK_out but does not learn the fresh DH shared secret or either ephemeral private key, the DH contribution can protect the new PRK_out from derivation, assuming the security of the DH algorithm and the KDF construction.
 
 LAKE-Rekey does not guarantee recovery from active compromise of the current PRK_out, since an adversary able to forge the additional messages could impersonate an endpoint.
 
@@ -537,7 +534,7 @@ Rekey contributions are protected within EAD. Timing, message sizes, message cou
 
 In the original EDHOC-Rekey mechanism {{EDHOC-REKEY}}, the ephemeral DH public keys were transmitted in the clear and authenticated. In the mechanism specified here, the DH public keys and nonces are carried within encrypted REKEY_EAD items. A passive adversary therefore does not directly obtain the DH public keys needed to apply Shor's algorithm.
 
-If the initial LAKE exchange establishes keying material with post-quantum confidentiality and the symmetric algorithms remain secure, both rekeying variants may preserve that confidentiality without a new post-quantum key exchange. See Section 9.4 of {{RFC9528}} for considerations regarding symmetric cryptography. 
+If the initial LAKE exchange establishes keying material with post-quantum confidentiality and the symmetric algorithms remain secure, both rekeying variants may preserve that confidentiality without a new post-quantum key exchange. See Section 9.4 of {{RFC9528}} for considerations regarding symmetric cryptography.
 
 # IANA Considerations
 
@@ -564,7 +561,6 @@ In scenarios where LAKE is used for key establishment and OSCORE-KUDOS is not ap
 # Test Vectors
 
 TODO: Generate DH and nonce variant test vectors.
-
 
 # Acknowledgments
 
