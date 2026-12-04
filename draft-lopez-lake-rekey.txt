@@ -2,7 +2,7 @@
 
 
 
-LAKE Working Group                                        F. Lopez-Gomez
+Lightweight Authenticated Key Exchange                    F. Lopez-Gomez
 Internet-Draft                                            R. Marin-Lopez
 Intended status: Standards Track                         G. Lopez-Millan
 Expires: 7 June 2027                                  I. Alvarez-Belotto
