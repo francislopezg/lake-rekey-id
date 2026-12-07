@@ -313,7 +313,7 @@ If the Responder does not support LAKE-Rekey or does not wish to enable it for t
 
 ## rekey_variant {#rekey-variant}
 
-In response to rekey_proposal, the Initiator indicates its acceptance of LAKE-Rekey and selects one of the proposed rekeying variants. 
+In response to rekey_proposal, the Initiator indicates its acceptance of LAKE-Rekey and selects one of the proposed rekeying variants.
 
 The Initiator MUST ignore any offered dh_alg that is unknown, unsupported, unsuitable for ECDH key agreement, or not permitted. If no acceptable DH algorithm is offered, the Initiator MUST NOT select the DH-based rekeying variant.
 
