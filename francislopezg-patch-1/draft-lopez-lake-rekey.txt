@@ -5,9 +5,9 @@
 Lightweight Authenticated Key Exchange                    F. Lopez-Gomez
 Internet-Draft                                            R. Marin-Lopez
 Intended status: Standards Track                         G. Lopez-Millan
-Expires: 7 June 2027                                  I. Alvarez-Belotto
+Expires: 10 June 2027                                 I. Alvarez-Belotto
                                                     University of Murcia
-                                                         4 December 2026
+                                                         7 December 2026
 
 
                       Re-keying Mechanism for LAKE
@@ -60,7 +60,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -251,7 +251,6 @@ Table of Contents
    lifetime of 1 hour (3600 seconds).
 
    Initiator                                            Responder
-       |                                                     |
        |                     message_1                       |
        |---------------------------------------------------->|
        |     message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
@@ -262,6 +261,7 @@ Table of Contents
        |<----------------------------------------------------|
        |                                                     |
        |        DH-based rekeying with X25519 enabled        |
+       |                                                     |
 
       Figure 1: Example of LAKE-Rekey negotiation for methods 0-3 and
                                   LAKE-PSK
@@ -328,17 +328,17 @@ Table of Contents
 
        Additional messages       Root used for protection
 
-       message_5, message_6      PRK_exporter[0]
+        message_5, message_6     PRK_exporter[0]
                   |
             LAKE_KeyUpdate
                   |
                   v
-       message_7, message_8      PRK_exporter[1]
+        message_7, message_8     PRK_exporter[1]
                   |
             LAKE_KeyUpdate
                   |
                   v
-       message_9, message_10     PRK_exporter[2]
+        message_9, message_10    PRK_exporter[2]
                   |
                  ...
 
@@ -350,15 +350,16 @@ Table of Contents
 
    LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of
    [ADDITIONAL-MESSAGES] without changing their labels, context
-   encoding, output lengths or message format.  That is, both message_n
-   and message_(n+1) are protected as specified in
-   [ADDITIONAL-MESSAGES], using the current PRK_exporter.
+   encoding, output lengths or message format.  That is, both additional
+   messages required for rekeying (denoted here as message_n and
+   message_(n+1)) are protected as specified in [ADDITIONAL-MESSAGES],
+   using the current PRK_exporter.
 
 4.2.  Context for LAKE_KeyUpdate
 
-   The context follows the approach of EDHOC-Rekey [EDHOC-REKEY], in
-   which a transcript hash binds the rekey exchange to the new PRK_out
-   and the DH variant additionally includes the new shared secret.
+   The context defined to update keys uses transcript hashes which bind
+   the content of the rekey exchange itself to the new PRK_out, with the
+   DH variant additionally including the new shared secret.
 
    TH_n = H(EAD_n)
    TH_(n+1) = H(TH_n, EAD_(n+1))
@@ -379,11 +380,11 @@ Table of Contents
 4.3.  New PRK_out and PRK_exporter
 
    For a successful rekeying exchange, each endpoint MUST invoke
-   LAKE_KeyUpdate, as defined in Appendix H of [RFC9528], as specified
-   in Section 6.  If the response does not contain REKEY_EAD, neither
-   endpoint invokes LAKE_KeyUpdate.  The current PRK_out is that of the
-   initial full LAKE exchange or the preceding successful local key
-   update.
+   LAKE_KeyUpdate, defined in Appendix H of [RFC9528], as specified in
+   Section 6.  If the rekey response does not contain REKEY_EAD, neither
+   endpoint invokes LAKE_KeyUpdate.  The current PRK_out is still that
+   of the initial full LAKE exchange or the preceding successful local
+   key update.
 
    The new PRK_exporter is used for derivation of new application keying
    material and for protection of subsequent additional messages.

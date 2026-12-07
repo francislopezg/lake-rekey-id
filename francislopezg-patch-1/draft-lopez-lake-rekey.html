@@ -1051,7 +1051,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Lopez-Gomez, et al.</td>
-<td class="center">Expires 7 June 2027</td>
+<td class="center">Expires 10 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1064,12 +1064,12 @@ svg {
 <dd class="internet-draft">draft-lopez-lake-rekey-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-04" class="published">4 December 2026</time>
+<time datetime="2026-12-07" class="published">7 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-07">7 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-10">10 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1131,7 +1131,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 7 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 10 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1351,7 +1351,6 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
           <div class="alignLeft art-text artwork" id="section-3.2-4.1">
 <pre>
 Initiator                                            Responder
-    |                                                     |
     |                     message_1                       |
     |----------------------------------------------------&gt;|
     |     message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
@@ -1362,6 +1361,7 @@ Initiator                                            Responder
     |&lt;----------------------------------------------------|
     |                                                     |
     |        DH-based rekeying with X25519 enabled        |
+    |                                                     |
 </pre>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
@@ -1423,17 +1423,17 @@ Initiator                                           Responder
 <pre>
     Additional messages       Root used for protection
 
-    message_5, message_6      PRK_exporter[0]
+     message_5, message_6     PRK_exporter[0]
                |
          LAKE_KeyUpdate
                |
                v
-    message_7, message_8      PRK_exporter[1]
+     message_7, message_8     PRK_exporter[1]
                |
          LAKE_KeyUpdate
                |
                v
-    message_9, message_10     PRK_exporter[2]
+     message_9, message_10    PRK_exporter[2]
                |
               ...
 </pre>
@@ -1456,7 +1456,7 @@ Initiator                                           Responder
         <h3 id="name-protection-of-additional-me">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-protection-of-additional-me" class="section-name selfRef">Protection of Additional Messages</a>
         </h3>
-<p id="section-4.1-1">LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> without changing their labels, context encoding, output lengths or message format. That is, both message_n and message_(n+1) are protected as specified in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, using the current PRK_exporter.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> without changing their labels, context encoding, output lengths or message format. That is, both additional messages required for rekeying (denoted here as message_n and message_(n+1)) are protected as specified in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, using the current PRK_exporter.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="update-context">
@@ -1464,7 +1464,7 @@ Initiator                                           Responder
         <h3 id="name-context-for-lake_keyupdate">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-context-for-lake_keyupdate" class="section-name selfRef">Context for LAKE_KeyUpdate</a>
         </h3>
-<p id="section-4.2-1">The context follows the approach of EDHOC-Rekey <span>[<a href="#EDHOC-REKEY" class="cite xref">EDHOC-REKEY</a>]</span>, in which a transcript hash binds the rekey exchange to the new PRK_out and the DH variant additionally includes the new shared secret.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.2-2">
 <pre>
 TH_n = H(EAD_n)
@@ -1500,7 +1500,7 @@ context = &lt;&lt; TH_(n+1) &gt;&gt;
         <h3 id="name-new-prk_out-and-prk_exporte">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-new-prk_out-and-prk_exporte" class="section-name selfRef">New PRK_out and PRK_exporter</a>
         </h3>
-<p id="section-4.3-1">For a successful rekeying exchange, each endpoint <span class="bcp14">MUST</span> invoke LAKE_KeyUpdate, as defined in Appendix H of <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>, as specified in <a href="#processing" class="auto internal xref">Section 6</a>. If the response does not contain REKEY_EAD, neither endpoint invokes LAKE_KeyUpdate. The current PRK_out is that of the initial full LAKE exchange or the preceding successful local key update.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">For a successful rekeying exchange, each endpoint <span class="bcp14">MUST</span> invoke LAKE_KeyUpdate, defined in Appendix H of <span>[<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>, as specified in <a href="#processing" class="auto internal xref">Section 6</a>. If the rekey response does not contain REKEY_EAD, neither endpoint invokes LAKE_KeyUpdate. The current PRK_out is still that of the initial full LAKE exchange or the preceding successful local key update.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">The new PRK_exporter is used for derivation of new application keying material and for protection of subsequent additional messages.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.3-3">NOTE: The use of LAKE_KeyUpdate between rekeying exchanges requires changes to <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 </section>
