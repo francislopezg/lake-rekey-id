@@ -97,10 +97,10 @@ Table of Contents
      5.6.  rekey_response
      5.7.  Common Processing Rules
    6.  Message Composition and Processing
-     6.1.  Initiator Composition of the Request
-     6.2.  Responder Processing of the Request
-     6.3.  Responder Composition of the Response
-     6.4.  Initiator Processing of the Response
+     6.1.  Initiator Composition of the Rekey Request
+     6.2.  Responder Processing of the Rekey Request
+     6.3.  Responder Composition of the Rekey Response
+     6.4.  Initiator Processing of the Rekey Response
    7.  Termination and State Management
    8.  Security Considerations
      8.1.  Rekey Mode Selection
@@ -374,8 +374,8 @@ Table of Contents
 
    context = << TH_(n+1) >>
 
-   The context passed to LAKE_KeyUpdate is the corresponding encoded
-   CBOR sequence.
+   The context provided to LAKE_KeyUpdate consist of the corresponding
+   encoded CBOR sequence.
 
 4.3.  New PRK_out and PRK_exporter
 
@@ -482,11 +482,6 @@ Table of Contents
    AuthKEM is used), at least one dh_alg MUST be explicitly included in
    rekey_proposal.
 
-   The Initiator MUST ignore any offered dh_alg that is unknown,
-   unsupported, unsuitable for ECDH key agreement, or not permitted.  If
-   no acceptable DH algorithm is offered, the Initiator MUST NOT select
-   the DH-based rekeying variant.
-
    If the Responder does not support LAKE-Rekey or does not wish to
    enable it for the LAKE session, REKEY_EAD is omitted from EAD_2.
 
@@ -494,6 +489,11 @@ Table of Contents
 
    In response to rekey_proposal, the Initiator indicates its acceptance
    of LAKE-Rekey and selects one of the proposed rekeying variants.
+
+   The Initiator MUST ignore any offered dh_alg that is unknown,
+   unsupported, unsuitable for ECDH key agreement, or not permitted.  If
+   no acceptable DH algorithm is offered, the Initiator MUST NOT select
+   the DH-based rekeying variant.
 
    The EAD item REKEY_EAD for the selected rekeying variant is:
 
@@ -683,7 +683,8 @@ Table of Contents
    REKEY_EAD MUST NOT appear more than once in the same message.  During
    the initial LAKE exchange, REKEY_EAD is non-critical.  If it is not
    recognized, it is ignored and LAKE-Rekey is disabled.  A failure to
-   process rekey_variant is handled as specified in Section 5.2.
+   process rekey_variant contained in EAD_3 is handled as specified in
+   Section 5.2.
 
    During a rekeying exchange, REKEY_EAD MUST be critical when present.
    If REKEY_EAD is absent from a message expected to carry a
@@ -706,7 +707,7 @@ Table of Contents
    [ADDITIONAL-MESSAGES] are used.  This section specifies only the
    rekey-specific processing.
 
-6.1.  Initiator Composition of the Request
+6.1.  Initiator Composition of the Rekey Request
 
    The Initiator MUST:
 
@@ -725,7 +726,7 @@ Table of Contents
        [ADDITIONAL-MESSAGES], using the current PRK_exporter for the
        derivation of K_n and IV_n.
 
-6.2.  Responder Processing of the Request
+6.2.  Responder Processing of the Rekey Request
 
    The Responder MUST:
 
@@ -741,7 +742,7 @@ Table of Contents
        processing ephemeral public keys specified in Section 9.2 of
        [RFC9528] apply.
 
-6.3.  Responder Composition of the Response
+6.3.  Responder Composition of the Rekey Response
 
    After successfully authenticating and processing message_n and
    validating rekey_request, if the Responder rejects the request or
@@ -774,7 +775,7 @@ Table of Contents
    5.  Send the already composed message_(n+1).  The response MUST NOT
        be protected using the new keying material.
 
-6.4.  Initiator Processing of the Response
+6.4.  Initiator Processing of the Rekey Response
 
    The Initiator MUST:
 
@@ -864,18 +865,18 @@ Table of Contents
    direction, since both messages are protected using the current
    PRK_exporter.
 
-   A later authenticated message protected with keys derived from the
-   new PRK_out, including messages of a subsequent LAKE-Rekey exchange,
-   or appropriately bound application traffic protected using newly
-   derived keys, can provide key confirmation in the direction in which
-   the message is sent.  Whether and when such confirmation is required
-   for activation and retirement of keying material remains to be
-   specified.
+   An authenticated message protected using keys derived from the new
+   PRK_out can confirm that the sender has successfully derived the new
+   keying material.  This confirmation can be provided by a subsequent
+   LAKE-Rekey message or by application traffic protected with the new
+   keys.  The requirements for key confirmation, including when it is
+   needed before activating or retiring keying material, are left for
+   further specification.
 
 8.5.  Privacy Considerations
 
-   Rekey contributions are protected within EAD.  Timing, message sizes,
-   message counts and any exposed connection identifiers may
+   Rekey contributions are protected within EAD fields.  Timing, message
+   sizes, message counts and any exposed connection identifiers may
    nevertheless allow traffic analysis or correlation across rekey
    exchanges.  Applications with stringent privacy requirements may
    periodically establish a new LAKE association with fresh identifiers.
@@ -883,11 +884,10 @@ Table of Contents
 8.6.  Post-Quantum Considerations
 
    In the original EDHOC-Rekey mechanism [EDHOC-REKEY], the ephemeral DH
-   public keys were transmitted in the clear and authenticated.  In the
-   mechanism specified here, the DH public keys and nonces are carried
-   within encrypted REKEY_EAD items.  A passive adversary therefore does
-   not directly obtain the DH public keys needed to apply Shor's
-   algorithm.
+   public keys were transmitted in the clear.  In the mechanism
+   specified here, the DH public keys and nonces are carried within
+   encrypted REKEY_EAD items.  A passive adversary therefore cannot
+   directly obtain the DH public keys needed to apply Shor's algorithm.
 
    If the initial LAKE exchange establishes keying material with post-
    quantum confidentiality and the symmetric algorithms remain secure,
@@ -897,7 +897,7 @@ Table of Contents
 
 9.  IANA Considerations
 
-   IANA is requested to allocate one entry in the EDHOC External
+   IANA is requested to allocate a new entry in the EDHOC External
    Authorization Data registry (or its corresponding LAKE registry name
    at the time of publication):
 
