@@ -146,7 +146,6 @@ REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints th
 
 ~~~~
 Initiator                                            Responder
-    |                                                     |
     |                     message_1                       |
     |---------------------------------------------------->|
     |     message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
@@ -157,6 +156,7 @@ Initiator                                            Responder
     |<----------------------------------------------------|
     |                                                     |
     |        DH-based rekeying with X25519 enabled        |
+    |                                                     |
 ~~~~
 {: #fig-negotiation title="Example of LAKE-Rekey negotiation for methods 0-3 and LAKE-PSK"}
 
@@ -205,17 +205,17 @@ Initiator                                           Responder
 ~~~~
     Additional messages       Root used for protection
 
-    message_5, message_6      PRK_exporter[0]
+     message_5, message_6     PRK_exporter[0]
                |
          LAKE_KeyUpdate
                |
                v
-    message_7, message_8      PRK_exporter[1]
+     message_7, message_8     PRK_exporter[1]
                |
          LAKE_KeyUpdate
                |
                v
-    message_9, message_10     PRK_exporter[2]
+     message_9, message_10    PRK_exporter[2]
                |
               ...
 ~~~~
@@ -225,11 +225,11 @@ Initiator                                           Responder
 
 ## Protection of Additional Messages
 
-LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of {{ADDITIONAL-MESSAGES}} without changing their labels, context encoding, output lengths or message format. That is, both message_n and message_(n+1) are protected as specified in {{ADDITIONAL-MESSAGES}}, using the current PRK_exporter.
+LAKE-Rekey uses the K_n and IV_n derivations of Section 4.3 of {{ADDITIONAL-MESSAGES}} without changing their labels, context encoding, output lengths or message format. That is, both additional messages required for rekeying (denoted here as message_n and message_(n+1)) are protected as specified in {{ADDITIONAL-MESSAGES}}, using the current PRK_exporter.
 
 ## Context for LAKE_KeyUpdate {#update-context}
 
-The context follows the approach of EDHOC-Rekey {{EDHOC-REKEY}}, in which a transcript hash binds the rekey exchange to the new PRK_out and the DH variant additionally includes the new shared secret.
+The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.
 
 ~~~~
 TH_n = H(EAD_n)
@@ -254,7 +254,7 @@ The context passed to LAKE_KeyUpdate is the corresponding encoded CBOR sequence.
 
 ## New PRK_out and PRK_exporter
 
-For a successful rekeying exchange, each endpoint MUST invoke LAKE_KeyUpdate, as defined in Appendix H of {{RFC9528}}, as specified in {{processing}}. If the response does not contain REKEY_EAD, neither endpoint invokes LAKE_KeyUpdate. The current PRK_out is that of the initial full LAKE exchange or the preceding successful local key update.
+For a successful rekeying exchange, each endpoint MUST invoke LAKE_KeyUpdate, defined in Appendix H of {{RFC9528}}, as specified in {{processing}}. If the rekey response does not contain REKEY_EAD, neither endpoint invokes LAKE_KeyUpdate. The current PRK_out is still that of the initial full LAKE exchange or the preceding successful local key update.
 
 The new PRK_exporter is used for derivation of new application keying material and for protection of subsequent additional messages.
 
