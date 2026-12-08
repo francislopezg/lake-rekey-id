@@ -232,8 +232,8 @@ LAKE-Rekey uses the K_n and IV_n derivations of {{Section 4.3 of ADDITIONAL-MESS
 The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.
 
 ~~~~
-TH_n = H(EAD_n)
-TH_(n+1) = H(TH_n, EAD_(n+1))
+TH_n = H(PLAINTEXT_n)
+TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
 ~~~~
 
 The context for LAKE_KeyUpdate is:
