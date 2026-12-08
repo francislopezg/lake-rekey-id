@@ -1051,7 +1051,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Lopez-Gomez, et al.</td>
-<td class="center">Expires 10 June 2027</td>
+<td class="center">Expires 11 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1064,12 +1064,12 @@ svg {
 <dd class="internet-draft">draft-lopez-lake-rekey-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-07" class="published">7 December 2026</time>
+<time datetime="2026-12-08" class="published">8 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-10">10 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-11">11 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1131,7 +1131,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 10 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 11 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1467,8 +1467,8 @@ Initiator                                           Responder
 <p id="section-4.2-1">The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.2-2">
 <pre>
-TH_n = H(EAD_n)
-TH_(n+1) = H(TH_n, EAD_(n+1))
+TH_n = H(PLAINTEXT_n)
+TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
 </pre><a href="#section-4.2-2" class="pilcrow">¶</a>
 </div>
 <p id="section-4.2-3">The context for LAKE_KeyUpdate is:<a href="#section-4.2-3" class="pilcrow">¶</a></p>

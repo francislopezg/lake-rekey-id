@@ -5,9 +5,9 @@
 Lightweight Authenticated Key Exchange                    F. Lopez-Gomez
 Internet-Draft                                            R. Marin-Lopez
 Intended status: Standards Track                         G. Lopez-Millan
-Expires: 10 June 2027                                 I. Alvarez-Belotto
+Expires: 11 June 2027                                 I. Alvarez-Belotto
                                                     University of Murcia
-                                                         7 December 2026
+                                                         8 December 2026
 
 
                       Re-keying Mechanism for LAKE
@@ -60,7 +60,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 10 June 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 Copyright Notice
 
@@ -361,8 +361,8 @@ Table of Contents
    the content of the rekey exchange itself to the new PRK_out, with the
    DH variant additionally including the new shared secret.
 
-   TH_n = H(EAD_n)
-   TH_(n+1) = H(TH_n, EAD_(n+1))
+   TH_n = H(PLAINTEXT_n)
+   TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
 
    The context for LAKE_KeyUpdate is:
 
