@@ -1377,10 +1377,11 @@ Initiator                                            Responder
         </h3>
 <p id="section-3.3-1">A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>. Both messages are protected using the PRK_exporter derived from the same current PRK_out.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.3-2">In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.3-3">As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> remain applicable. <a href="#fig-rekey" class="auto internal xref">Figure 2</a> shows an example where the rekey begins with n=5.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-3">As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> remain applicable. The LAKE-Rekey profile does not introduce an independent message-numbering sequence. Consequently, additional messages defined by this profile can coexist and be interleaved with additional messages defined by other application profiles within the same LAKE session, provided that all profiles follow a common consecutive sequence of message numbers. In particular, messages from other profiles can be exchanged between rekeying attempts, while the two messages belonging to a given rekeying attempt <span class="bcp14">MUST</span> remain consecutive, being coherent with the lock-step mechanism defined by <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4"><a href="#fig-rekey" class="auto internal xref">Figure 2</a> shows an example where the rekey begins with n=5.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-messa"></span><div id="fig-rekey">
 <figure id="figure-2">
-          <div class="alignLeft art-text artwork" id="section-3.3-4.1">
+          <div class="alignLeft art-text artwork" id="section-3.3-5.1">
 <pre>
 Initiator                                           Responder
     |                                                    |
@@ -1416,10 +1417,10 @@ Initiator                                           Responder
 <a href="#name-example-of-lake-rekey-messa" class="selfRef">Example of LAKE-Rekey message flow with n=5 (methods 0-3 and LAKE-PSK)</a>
           </figcaption></figure>
 </div>
-<p id="section-3.3-5"><a href="#fig-iterations" class="auto internal xref">Figure 3</a> illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update for the case with n=5. PRK_exporter[0] results from the initial LAKE exchange, and each successful rekeying exchange produces the next generation of PRK_exporter.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.3-6"><a href="#fig-iterations" class="auto internal xref">Figure 3</a> illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update for the case with n=5. PRK_exporter[0] results from the initial LAKE exchange, and each successful rekeying exchange produces the next generation of PRK_exporter.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 <span id="name-successive-lake-rekey-excha"></span><div id="fig-iterations">
 <figure id="figure-3">
-          <div class="alignLeft art-text artwork" id="section-3.3-6.1">
+          <div class="alignLeft art-text artwork" id="section-3.3-7.1">
 <pre>
     Additional messages       Root used for protection
 
@@ -1457,7 +1458,6 @@ Initiator                                           Responder
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-protection-of-additional-me" class="section-name selfRef">Protection of Additional Messages</a>
         </h3>
 <p id="section-4.1-1">LAKE-Rekey uses the K_n and IV_n derivations of <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.3" class="relref">Section 4.3</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> without changing their labels, context encoding, output lengths or message format. That is, both additional messages required for rekeying (denoted here as message_n and message_(n+1)) are protected as specified in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, using the current PRK_exporter.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1-2">It is worth highlighting that the message numbering defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.1" class="relref">Section 4.1</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> applies to the entire LAKE session, rather than being maintained independently by each application profile. Accordingly, when multiple application profiles are used within the same session, their additional messages are expected to share a single consecutive sequence of message numbers, avoiding independent assignment or reuse of message numbers.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="update-context">
