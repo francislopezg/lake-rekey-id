@@ -1348,21 +1348,41 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 <p id="section-3.2-3"><a href="#fig-negotiation" class="auto internal xref">Figure 1</a> illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder offers both rekeying variants and two DH algorithms, X25519 and P-256 (rekey_proposal = [2, 4, 1]). The Initiator selects the DH-based variant with X25519 (rekey_variant = [1, 4]). The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds).<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-negot"></span><div id="fig-negotiation">
 <figure id="figure-1">
-          <div class="alignLeft art-text artwork" id="section-3.2-4.1">
-<pre>
-Initiator                                            Responder
-    |                     message_1                       |
-    |----------------------------------------------------&gt;|
-    |     message_2: EAD_2(rekey_proposal{[2, 4, 1]})     |
-    |&lt;----------------------------------------------------|
-    |       message_3: EAD_3(rekey_variant{[1, 4]})       |
-    |----------------------------------------------------&gt;|
-    |    message_4: EAD_4(rekey_policy{[86400, 3600]})    |
-    |&lt;----------------------------------------------------|
-    |                                                     |
-    |        DH-based rekeying with X25519 enabled        |
-    |                                                     |
-</pre>
+          <div id="section-3.2-4.1">
+            <div class="alignLeft art-svg artwork" id="section-3.2-4.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="224" width="504" viewBox="0 0 504 224" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+                <path d="M 40,48 L 40,208" fill="none" stroke="black"></path>
+                <path d="M 472,48 L 472,208" fill="none" stroke="black"></path>
+                <path d="M 48,64 L 464,64" fill="none" stroke="black"></path>
+                <path d="M 48,96 L 464,96" fill="none" stroke="black"></path>
+                <path d="M 48,128 L 464,128" fill="none" stroke="black"></path>
+                <path d="M 48,160 L 464,160" fill="none" stroke="black"></path>
+                <polygon class="arrowhead" points="472,128 460,122.4 460,133.6" fill="black" transform="rotate(0,464,128)"></polygon>
+                <polygon class="arrowhead" points="472,64 460,58.4 460,69.6" fill="black" transform="rotate(0,464,64)"></polygon>
+                <polygon class="arrowhead" points="56,160 44,154.4 44,165.6" fill="black" transform="rotate(180,48,160)"></polygon>
+                <polygon class="arrowhead" points="56,96 44,90.4 44,101.6" fill="black" transform="rotate(180,48,96)"></polygon>
+                <g class="text">
+                  <text x="40" y="36">Initiator</text>
+                  <text x="464" y="36">Responder</text>
+                  <text x="248" y="52">message_1</text>
+                  <text x="124" y="84">message_2:</text>
+                  <text x="268" y="84">EAD_2(rekey_proposal{[2,</text>
+                  <text x="380" y="84">4,</text>
+                  <text x="412" y="84">1]})</text>
+                  <text x="140" y="116">message_3:</text>
+                  <text x="280" y="116">EAD_3(rekey_variant{[1,</text>
+                  <text x="396" y="116">4]})</text>
+                  <text x="116" y="148">message_4:</text>
+                  <text x="268" y="148">EAD_4(rekey_policy{[86400,</text>
+                  <text x="408" y="148">3600]})</text>
+                  <text x="140" y="196">DH-based</text>
+                  <text x="212" y="196">rekeying</text>
+                  <text x="268" y="196">with</text>
+                  <text x="316" y="196">X25519</text>
+                  <text x="376" y="196">enabled</text>
+                </g>
+              </svg><a href="#section-3.2-4.1.1" class="pilcrow">¶</a>
+</div>
 </div>
 <figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
 <a href="#name-example-of-lake-rekey-negot" class="selfRef">Example of LAKE-Rekey negotiation for methods 0-3 and LAKE-PSK</a>
@@ -1382,37 +1402,70 @@ Initiator                                            Responder
 <p id="section-3.3-5"><a href="#fig-rekey" class="auto internal xref">Figure 2</a> shows an example where the rekey begins with n=5.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-messa"></span><div id="fig-rekey">
 <figure id="figure-2">
-          <div class="alignLeft art-text artwork" id="section-3.3-6.1">
-<pre>
-Initiator                                           Responder
-    |                                                    |
-    |             Initial full LAKE exchange             |
-    |               (including message_4)                |
-    |&lt;--------------------------------------------------&gt;|
-    |                                                    |
-    |                 Application traffic                |
-    |                                                    |
-    |          AEAD(EAD_5 = rekey_request{ V_I })        |
-    |---------------------------------------------------&gt;|
-    |                     message_5                      |
-    |                                                    |
-    |        Compose message_6 with current PRK_exporter |
-    |                                LAKE_KeyUpdate:     |
-    |                                 - new PRK_out      |
-    |                                 - new PRK_exporter |
-    |                                                    |
-    |          AEAD(EAD_6 = rekey_response{ V_R })       |
-    |&lt;---------------------------------------------------|
-    |                     message_6                      |
-    |                                                    |
-    | Process message_6 with current PRK_exporter        |
-    | LAKE_KeyUpdate:                                    |
-    |  - new PRK_out                                     |
-    |  - new PRK_exporter                                |
-    |                                                    |
-    |                 Application traffic                |
-    |                                                    |
-</pre>
+          <div id="section-3.3-6.1">
+            <div class="alignLeft art-svg artwork" id="section-3.3-6.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="480" width="496" viewBox="0 0 496 480" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+                <path d="M 40,48 L 40,464" fill="none" stroke="black"></path>
+                <path d="M 464,48 L 464,464" fill="none" stroke="black"></path>
+                <path d="M 48,96 L 456,96" fill="none" stroke="black"></path>
+                <path d="M 48,176 L 456,176" fill="none" stroke="black"></path>
+                <path d="M 48,320 L 456,320" fill="none" stroke="black"></path>
+                <polygon class="arrowhead" points="464,176 452,170.4 452,181.6" fill="black" transform="rotate(0,456,176)"></polygon>
+                <polygon class="arrowhead" points="464,96 452,90.4 452,101.6" fill="black" transform="rotate(0,456,96)"></polygon>
+                <polygon class="arrowhead" points="56,320 44,314.4 44,325.6" fill="black" transform="rotate(180,48,320)"></polygon>
+                <polygon class="arrowhead" points="56,96 44,90.4 44,101.6" fill="black" transform="rotate(180,48,96)"></polygon>
+                <g class="text">
+                  <text x="40" y="36">Initiator</text>
+                  <text x="456" y="36">Responder</text>
+                  <text x="176" y="68">Initial</text>
+                  <text x="228" y="68">full</text>
+                  <text x="268" y="68">LAKE</text>
+                  <text x="324" y="68">exchange</text>
+                  <text x="204" y="84">(including</text>
+                  <text x="292" y="84">message_4)</text>
+                  <text x="224" y="132">Application</text>
+                  <text x="304" y="132">traffic</text>
+                  <text x="164" y="164">AEAD(EAD_5</text>
+                  <text x="216" y="164">=</text>
+                  <text x="284" y="164">rekey_request{</text>
+                  <text x="360" y="164">V_I</text>
+                  <text x="388" y="164">})</text>
+                  <text x="248" y="196">message_5</text>
+                  <text x="136" y="228">Compose</text>
+                  <text x="208" y="228">message_6</text>
+                  <text x="268" y="228">with</text>
+                  <text x="320" y="228">current</text>
+                  <text x="404" y="228">PRK_exporter</text>
+                  <text x="360" y="244">LAKE_KeyUpdate:</text>
+                  <text x="312" y="260">-</text>
+                  <text x="336" y="260">new</text>
+                  <text x="384" y="260">PRK_out</text>
+                  <text x="312" y="276">-</text>
+                  <text x="336" y="276">new</text>
+                  <text x="404" y="276">PRK_exporter</text>
+                  <text x="164" y="308">AEAD(EAD_6</text>
+                  <text x="216" y="308">=</text>
+                  <text x="288" y="308">rekey_response{</text>
+                  <text x="368" y="308">V_R</text>
+                  <text x="396" y="308">})</text>
+                  <text x="248" y="340">message_6</text>
+                  <text x="80" y="372">Process</text>
+                  <text x="152" y="372">message_6</text>
+                  <text x="212" y="372">with</text>
+                  <text x="264" y="372">current</text>
+                  <text x="348" y="372">PRK_exporter</text>
+                  <text x="112" y="388">LAKE_KeyUpdate:</text>
+                  <text x="64" y="404">-</text>
+                  <text x="88" y="404">new</text>
+                  <text x="136" y="404">PRK_out</text>
+                  <text x="64" y="420">-</text>
+                  <text x="88" y="420">new</text>
+                  <text x="156" y="420">PRK_exporter</text>
+                  <text x="224" y="452">Application</text>
+                  <text x="304" y="452">traffic</text>
+                </g>
+              </svg><a href="#section-3.3-6.1.1" class="pilcrow">¶</a>
+</div>
 </div>
 <figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
 <a href="#name-example-of-lake-rekey-messa" class="selfRef">Example of LAKE-Rekey message flow with n=5 (methods 0-3 and LAKE-PSK)</a>
@@ -1421,24 +1474,38 @@ Initiator                                           Responder
 <p id="section-3.3-7"><a href="#fig-iterations" class="auto internal xref">Figure 3</a> illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update for the case with n=5. PRK_exporter[0] results from the initial LAKE exchange, and each successful rekeying exchange produces the next generation of PRK_exporter.<a href="#section-3.3-7" class="pilcrow">¶</a></p>
 <span id="name-successive-lake-rekey-excha"></span><div id="fig-iterations">
 <figure id="figure-3">
-          <div class="alignLeft art-text artwork" id="section-3.3-8.1">
-<pre>
-    Additional messages       Root used for protection
-
-     message_5, message_6     PRK_exporter[0]
-               |
-         LAKE_KeyUpdate
-               |
-               v
-     message_7, message_8     PRK_exporter[1]
-               |
-         LAKE_KeyUpdate
-               |
-               v
-     message_9, message_10    PRK_exporter[2]
-               |
-              ...
-</pre>
+          <div id="section-3.3-8.1">
+            <div class="alignLeft art-svg artwork" id="section-3.3-8.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="288" width="408" viewBox="0 0 408 288" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+                <path d="M 96,112 L 96,128" fill="none" stroke="black"></path>
+                <path d="M 96,192 L 96,208" fill="none" stroke="black"></path>
+                <polygon class="arrowhead" points="104,208 92,202.4 92,213.6" fill="black" transform="rotate(90,96,208)"></polygon>
+                <polygon class="arrowhead" points="104,128 92,122.4 92,133.6" fill="black" transform="rotate(90,96,128)"></polygon>
+                <g class="text">
+                  <text x="44" y="36">Additional</text>
+                  <text x="124" y="36">messages</text>
+                  <text x="228" y="36">Root</text>
+                  <text x="268" y="36">used</text>
+                  <text x="304" y="36">for</text>
+                  <text x="364" y="36">protection</text>
+                  <text x="52" y="68">message_5,</text>
+                  <text x="136" y="68">message_6</text>
+                  <text x="272" y="68">PRK_exporter[0]</text>
+                  <text x="96" y="84">|</text>
+                  <text x="100" y="100">LAKE_KeyUpdate</text>
+                  <text x="52" y="148">message_7,</text>
+                  <text x="136" y="148">message_8</text>
+                  <text x="272" y="148">PRK_exporter[1]</text>
+                  <text x="96" y="164">|</text>
+                  <text x="100" y="180">LAKE_KeyUpdate</text>
+                  <text x="52" y="228">message_9,</text>
+                  <text x="140" y="228">message_10</text>
+                  <text x="272" y="228">PRK_exporter[2]</text>
+                  <text x="96" y="244">|</text>
+                  <text x="96" y="260">...</text>
+                </g>
+              </svg><a href="#section-3.3-8.1.1" class="pilcrow">¶</a>
+</div>
 </div>
 <figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
 <a href="#name-successive-lake-rekey-excha" class="selfRef">Successive LAKE-Rekey exchanges</a>
@@ -1521,55 +1588,18 @@ context = &lt;&lt; TH_(n+1) &gt;&gt;
       </h2>
 <p id="section-5-1">This section specifies the EAD item and its associated processing for LAKE-Rekey, following <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.8" class="relref">Section 3.8</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive label to be assigned by IANA. Its ead_value is mandatory and depends on the message in which the item is transported. REKEY_EAD is non-critical during the initial LAKE exchange and critical during rekeying exchanges.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-        <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
-<thead>
-          <tr>
-            <th class="text-left" rowspan="1" colspan="1">Message</th>
-            <th class="text-left" rowspan="1" colspan="1">Label</th>
-            <th class="text-left" rowspan="1" colspan="1">ead_value</th>
-            <th class="text-left" rowspan="1" colspan="1">Contents of ead_value</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_2</td>
-            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_proposal</td>
-            <td class="text-left" rowspan="1" colspan="1">CBOR array: offered variants and DH algorithm identifiers (if DH is offered)</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_3</td>
-            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_variant</td>
-            <td class="text-left" rowspan="1" colspan="1">CBOR array: selected variant and DH algorithm identifier (if DH is selected)</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
-            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_policy</td>
-            <td class="text-left" rowspan="1" colspan="1">CBOR array: [auth_lifetime, rekey_lifetime]</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
-            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_error</td>
-            <td class="text-left" rowspan="1" colspan="1">CBOR uint: 0</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_n (rekey request)</td>
-            <td class="text-left" rowspan="1" colspan="1">-TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_request</td>
-            <td class="text-left" rowspan="1" colspan="1">Raw byte string V_I</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">message_(n+1) (rekey response)</td>
-            <td class="text-left" rowspan="1" colspan="1">-TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">rekey_response</td>
-            <td class="text-left" rowspan="1" colspan="1">Raw byte string V_R</td>
-          </tr>
-        </tbody>
-      </table>
+<div class="alignLeft art-text artwork" id="section-5-3">
+<pre>
+| Message | Label | ead_value | Contents of ead_value |
+|:--------|:------|:----------|:----------------------|
+| message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm identifiers (if DH is offered) |
+| message_3 | TBD1 | rekey_variant | CBOR array: selected variant and DH algorithm identifier (if DH is selected) |
+| message_4 or message_6 | TBD1 | rekey_policy | CBOR array: [auth_lifetime, rekey_lifetime] |
+| message_4 or message_6 | TBD1 | rekey_error | CBOR uint: 0 |
+| message_n (rekey request) | -TBD1 | rekey_request | Raw byte string V_I |
+| message_(n+1) (rekey response) | -TBD1 | rekey_response | Raw byte string V_R |
+</pre><a href="#section-5-3" class="pilcrow">¶</a>
+</div>
 <p id="section-5-4">The integers in rekey_proposal and rekey_variant are encoded using preferred CBOR serialization inside ead_value.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <p id="section-5-5">The absence of REKEY_EAD from a successfully authenticated rekey response indicates that LAKE-Rekey is disabled for the current LAKE session, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>.<a href="#section-5-5" class="pilcrow">¶</a></p>
 <div id="rekey-proposal">
@@ -1584,43 +1614,32 @@ context = &lt;&lt; TH_(n+1) &gt;&gt;
             <p id="section-5.1-3.1.1">ead_label = TBD1<a href="#section-5.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.1-3.2">
-            <p id="section-5.1-3.2.1">ead_value = rekey_proposal, which is a byte string containing a CBOR-encoded array indicating the offered rekeying variants and, optionally, a list of supported DH algorithms:
-~~~~
-rekey_proposal = bstr .cbor (
-  [0] /
-  [1, * dh_alg] /
-  [2, * dh_alg]
-)<a href="#section-5.1-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-3.2.1">ead_value = rekey_proposal, which is a byte string containing a CBOR-encoded array indicating the offered rekeying variants and, optionally, a list of supported DH algorithms:<a href="#section-5.1-3.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.1-4">dh_alg = int
-~~~~<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.1-4">
+<pre>
+rekey_proposal = bstr .cbor (
+    [0] /
+    [1, * dh_alg] /
+    [2, * dh_alg]
+)
+
+dh_alg = int
+</pre><a href="#section-5.1-4" class="pilcrow">¶</a>
+</div>
 <p id="section-5.1-5">The values are defined as follows:<a href="#section-5.1-5" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Value</th>
-              <th class="text-left" rowspan="1" colspan="1">Proposed variant(s)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">0</td>
-              <td class="text-left" rowspan="1" colspan="1">Nonce-based rekeying</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">1</td>
-              <td class="text-left" rowspan="1" colspan="1">DH-based rekeying</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">2</td>
-              <td class="text-left" rowspan="1" colspan="1">Both variants</td>
-            </tr>
-          </tbody>
-        </table>
+<div class="alignLeft art-text artwork" id="section-5.1-6">
+<pre>
+| Value |  Proposed variant(s) |
+|:------|:---------------------|
+|   0   | Nonce-based rekeying |
+|   1   | DH-based rekeying    |
+|   2   | Both variants        |
+</pre><a href="#section-5.1-6" class="pilcrow">¶</a>
+</div>
 <p id="section-5.1-7">The dh_alg values are integer identifiers from the "COSE Elliptic Curves" registry <span>[<a href="#IANA-COSE-CURVES" class="cite xref">IANA-COSE-CURVES</a>]</span> corresponding to curves suitable for ECDH key agreement (see <span><a href="https://rfc-editor.org/rfc/rfc9053#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9053" class="cite xref">RFC9053</a>]</span>).<a href="#section-5.1-7" class="pilcrow">¶</a></p>
-<p id="section-5.1-8">If the DH-based rekeying variant is offered and no dh_alg is explicitly included in rekey_proposal, the DH algorithm specified by the selected LAKE cipher suite is implicitly offered. If the selected cipher suite does not specify a DH algorithm (e.g. whe AuthKEM is used), at least one dh_alg <span class="bcp14">MUST</span> be explicitly included in rekey_proposal.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
+<p id="section-5.1-8">If the DH-based rekeying variant is offered and no dh_alg is explicitly included in rekey_proposal, the DH algorithm specified by the selected LAKE cipher suite is implicitly offered. If the selected cipher suite does not specify a DH algorithm (e.g. when AuthKEM is used), at least one dh_alg <span class="bcp14">MUST</span> be explicitly included in rekey_proposal.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
 <p id="section-5.1-9">If the Responder does not support LAKE-Rekey or does not wish to enable it for the LAKE session, REKEY_EAD is omitted from EAD_2.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1637,39 +1656,30 @@ rekey_proposal = bstr .cbor (
             <p id="section-5.2-4.1.1">ead_label = TBD1<a href="#section-5.2-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.2-4.2">
-            <p id="section-5.2-4.2.1">ead_value = rekey_variant, which is a byte string containing a CBOR-encoded array indicating the selected rekeying variant and, optionally, the selected DH algorithm:
-~~~~
-rekey_variant = bstr .cbor (
-  [0] /
-  [1, ? dh_alg]
-)
-~~~~<a href="#section-5.2-4.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.2-4.2.1">ead_value = rekey_variant, which is a byte string containing a CBOR-encoded array indicating the selected rekeying variant and, optionally, the selected DH algorithm:<a href="#section-5.2-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.2-5">The values are defined as follows:<a href="#section-5.2-5" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Value</th>
-              <th class="text-left" rowspan="1" colspan="1">Selected variant</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">0</td>
-              <td class="text-left" rowspan="1" colspan="1">Nonce-based rekeying</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">1</td>
-              <td class="text-left" rowspan="1" colspan="1">DH-based rekeying</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-5.2-7">The Initiator <span class="bcp14">MUST NOT</span> select a variant that was not proposed by the Responder.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">If rekey_variant is malformed or contains an invalid selection of the rekeying variant or DH algorithm, the Responder <span class="bcp14">MUST</span> indicate the negotiation failure using rekey_error as specified in <a href="#rekey-error" class="auto internal xref">Section 5.4</a>, provided that the initial LAKE exchange otherwise completes successfully.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
-<p id="section-5.2-9">If the Initiator does not support LAKE-Rekey or none of the proposed variants is acceptable, the Initiator omits REKEY_EAD from EAD_3. The Initiator <span class="bcp14">MUST NOT</span> include REKEY_EAD in EAD_3 if REKEY_EAD was not received in EAD_2.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
-<p id="section-5.2-10">The selected rekeying variant applies to all subsequent rekeying exchanges within the same LAKE session.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.2-5">
+<pre>
+rekey_variant = bstr .cbor (
+    [0] /
+    [1, ? dh_alg]
+)
+</pre><a href="#section-5.2-5" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-6">The values are defined as follows:<a href="#section-5.2-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.2-7">
+<pre>
+| Value |   Selected variant   |
+|:------|:---------------------|
+|   0   | Nonce-based rekeying |
+|   1   | DH-based rekeying    |
+</pre><a href="#section-5.2-7" class="pilcrow">¶</a>
+</div>
+<p id="section-5.2-8">The Initiator <span class="bcp14">MUST NOT</span> select a variant that was not proposed by the Responder.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">If rekey_variant is malformed or contains an invalid selection of the rekeying variant or DH algorithm, the Responder <span class="bcp14">MUST</span> indicate the negotiation failure using rekey_error as specified in <a href="#rekey-error" class="auto internal xref">Section 5.4</a>, provided that the initial LAKE exchange otherwise completes successfully.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
+<p id="section-5.2-10">If the Initiator does not support LAKE-Rekey or none of the proposed variants is acceptable, the Initiator omits REKEY_EAD from EAD_3. The Initiator <span class="bcp14">MUST NOT</span> include REKEY_EAD in EAD_3 if REKEY_EAD was not received in EAD_2.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
+<p id="section-5.2-11">The selected rekeying variant applies to all subsequent rekeying exchanges within the same LAKE session.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rekey-policy">
@@ -1995,23 +2005,13 @@ N_R  = bstr
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
 <p id="section-9-1">IANA is requested to allocate a new entry in the EDHOC External Authorization Data registry (or its corresponding LAKE registry name at the time of publication):<a href="#section-9-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
-<thead>
-          <tr>
-            <th class="text-left" rowspan="1" colspan="1">Label (absolute value)</th>
-            <th class="text-left" rowspan="1" colspan="1">Description</th>
-            <th class="text-left" rowspan="1" colspan="1">Reference</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
-            <td class="text-left" rowspan="1" colspan="1">LAKE-Rekey (REKEY_EAD)</td>
-            <td class="text-left" rowspan="1" colspan="1">This document</td>
-          </tr>
-        </tbody>
-      </table>
+<div class="alignLeft art-text artwork" id="section-9-2">
+<pre>
+| Label (absolute value) |       Description      |   Reference   |
+|:-----------------------|:-----------------------|:--------------|
+|         TBD1           | LAKE-Rekey (REKEY_EAD) | This document |
+</pre><a href="#section-9-2" class="pilcrow">¶</a>
+</div>
 <p id="section-9-3">The positive label is used in EAD_2, EAD_3, and EAD_4 or EAD_6 and its negative value is used for critical REKEY_EAD items in rekey exchanges. No new exporter labels are requested. LAKE-Rekey uses the exporter labels for message_n defined in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> and the existing LAKE_KeyUpdate function.<a href="#section-9-3" class="pilcrow">¶</a></p>
 </section>
 </div>

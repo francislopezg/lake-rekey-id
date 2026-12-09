@@ -418,36 +418,14 @@ Table of Contents
    REKEY_EAD is non-critical during the initial LAKE exchange and
    critical during rekeying exchanges.
 
-    +===============+=======+================+=======================+
-    | Message       | Label | ead_value      | Contents of ead_value |
-    +===============+=======+================+=======================+
-    | message_2     | TBD1  | rekey_proposal | CBOR array: offered   |
-    |               |       |                | variants and DH       |
-    |               |       |                | algorithm identifiers |
-    |               |       |                | (if DH is offered)    |
-    +---------------+-------+----------------+-----------------------+
-    | message_3     | TBD1  | rekey_variant  | CBOR array: selected  |
-    |               |       |                | variant and DH        |
-    |               |       |                | algorithm identifier  |
-    |               |       |                | (if DH is selected)   |
-    +---------------+-------+----------------+-----------------------+
-    | message_4 or  | TBD1  | rekey_policy   | CBOR array:           |
-    | message_6     |       |                | [auth_lifetime,       |
-    |               |       |                | rekey_lifetime]       |
-    +---------------+-------+----------------+-----------------------+
-    | message_4 or  | TBD1  | rekey_error    | CBOR uint: 0          |
-    | message_6     |       |                |                       |
-    +---------------+-------+----------------+-----------------------+
-    | message_n     | -TBD1 | rekey_request  | Raw byte string V_I   |
-    | (rekey        |       |                |                       |
-    | request)      |       |                |                       |
-    +---------------+-------+----------------+-----------------------+
-    | message_(n+1) | -TBD1 | rekey_response | Raw byte string V_R   |
-    | (rekey        |       |                |                       |
-    | response)     |       |                |                       |
-    +---------------+-------+----------------+-----------------------+
-
-                                 Table 1
+| Message | Label | ead_value | Contents of ead_value |
+|:--------|:------|:----------|:----------------------|
+| message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm identifiers (if DH is offered) |
+| message_3 | TBD1 | rekey_variant | CBOR array: selected variant and DH algorithm identifier (if DH is selected) |
+| message_4 or message_6 | TBD1 | rekey_policy | CBOR array: [auth_lifetime, rekey_lifetime] |
+| message_4 or message_6 | TBD1 | rekey_error | CBOR uint: 0 |
+| message_n (rekey request) | -TBD1 | rekey_request | Raw byte string V_I |
+| message_(n+1) (rekey response) | -TBD1 | rekey_response | Raw byte string V_R |
 
    The integers in rekey_proposal and rekey_variant are encoded using
    preferred CBOR serialization inside ead_value.
@@ -467,24 +445,23 @@ Table of Contents
 
    *  ead_value = rekey_proposal, which is a byte string containing a
       CBOR-encoded array indicating the offered rekeying variants and,
-      optionally, a list of supported DH algorithms: ~~~~ rekey_proposal
-      = bstr .cbor ( [0] / [1, * dh_alg] / [2, * dh_alg] )
+      optionally, a list of supported DH algorithms:
 
-   dh_alg = int ~~~~
+   rekey_proposal = bstr .cbor (
+       [0] /
+       [1, * dh_alg] /
+       [2, * dh_alg]
+   )
+
+   dh_alg = int
 
    The values are defined as follows:
 
-                     +=======+======================+
-                     | Value | Proposed variant(s)  |
-                     +=======+======================+
-                     | 0     | Nonce-based rekeying |
-                     +-------+----------------------+
-                     | 1     | DH-based rekeying    |
-                     +-------+----------------------+
-                     | 2     | Both variants        |
-                     +-------+----------------------+
-
-                                 Table 2
+   | Value |  Proposed variant(s) |
+   |:------|:---------------------|
+   |   0   | Nonce-based rekeying |
+   |   1   | DH-based rekeying    |
+   |   2   | Both variants        |
 
    The dh_alg values are integer identifiers from the "COSE Elliptic
    Curves" registry [IANA-COSE-CURVES] corresponding to curves suitable
@@ -493,7 +470,7 @@ Table of Contents
    If the DH-based rekeying variant is offered and no dh_alg is
    explicitly included in rekey_proposal, the DH algorithm specified by
    the selected LAKE cipher suite is implicitly offered.  If the
-   selected cipher suite does not specify a DH algorithm (e.g. whe
+   selected cipher suite does not specify a DH algorithm (e.g. when
    AuthKEM is used), at least one dh_alg MUST be explicitly included in
    rekey_proposal.
 
@@ -516,20 +493,19 @@ Table of Contents
 
    *  ead_value = rekey_variant, which is a byte string containing a
       CBOR-encoded array indicating the selected rekeying variant and,
-      optionally, the selected DH algorithm: ~~~~ rekey_variant = bstr
-      .cbor ( [0] / [1, ? dh_alg] ) ~~~~
+      optionally, the selected DH algorithm:
+
+   rekey_variant = bstr .cbor (
+       [0] /
+       [1, ? dh_alg]
+   )
 
    The values are defined as follows:
 
-                     +=======+======================+
-                     | Value | Selected variant     |
-                     +=======+======================+
-                     | 0     | Nonce-based rekeying |
-                     +-------+----------------------+
-                     | 1     | DH-based rekeying    |
-                     +-------+----------------------+
-
-                                 Table 3
+   | Value |   Selected variant   |
+   |:------|:---------------------|
+   |   0   | Nonce-based rekeying |
+   |   1   | DH-based rekeying    |
 
    The Initiator MUST NOT select a variant that was not proposed by the
    Responder.
@@ -916,13 +892,9 @@ Table of Contents
    Authorization Data registry (or its corresponding LAKE registry name
    at the time of publication):
 
-    +========================+========================+===============+
-    | Label (absolute value) | Description            | Reference     |
-    +========================+========================+===============+
-    | TBD1                   | LAKE-Rekey (REKEY_EAD) | This document |
-    +------------------------+------------------------+---------------+
-
-                                  Table 4
+   | Label (absolute value) |       Description      |   Reference   |
+   |:-----------------------|:-----------------------|:--------------|
+   |         TBD1           | LAKE-Rekey (REKEY_EAD) | This document |
 
    The positive label is used in EAD_2, EAD_3, and EAD_4 or EAD_6 and
    its negative value is used for critical REKEY_EAD items in rekey
