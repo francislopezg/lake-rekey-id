@@ -166,7 +166,9 @@ A LAKE-Rekey exchange consists of two consecutive additional messages. The reque
 
 In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.
 
-As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in {{AUTH-KEM}}, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in {{ADDITIONAL-MESSAGES}} remain applicable. {{fig-rekey}} shows an example where the rekey begins with n=5.
+As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in {{AUTH-KEM}}, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in {{ADDITIONAL-MESSAGES}} remain applicable. The LAKE-Rekey profile does not introduce an independent message-numbering sequence. Consequently, additional messages defined by this profile can coexist and be interleaved with additional messages defined by other application profiles within the same LAKE session, provided that all profiles follow a common consecutive sequence of message numbers. In particular, messages from other profiles can be exchanged between rekeying attempts, while the two messages belonging to a given rekeying attempt MUST remain consecutive, being coherent with the lock-step mechanism defined by {{ADDITIONAL-MESSAGES}}.
+
+{{fig-rekey}} shows an example where the rekey begins with n=5.
 
 ~~~~
 Initiator                                           Responder
@@ -226,8 +228,6 @@ Initiator                                           Responder
 ## Protection of Additional Messages
 
 LAKE-Rekey uses the K_n and IV_n derivations of {{Section 4.3 of ADDITIONAL-MESSAGES}} without changing their labels, context encoding, output lengths or message format. That is, both additional messages required for rekeying (denoted here as message_n and message_(n+1)) are protected as specified in {{ADDITIONAL-MESSAGES}}, using the current PRK_exporter.
-
-It is worth highlighting that the message numbering defined in {{Section 4.1 of ADDITIONAL-MESSAGES}} applies to the entire LAKE session, rather than being maintained independently by each application profile. Accordingly, when multiple application profiles are used within the same session, their additional messages are expected to share a single consecutive sequence of message numbers, avoiding independent assignment or reuse of message numbers.
 
 ## Context for LAKE_KeyUpdate {#update-context}
 
