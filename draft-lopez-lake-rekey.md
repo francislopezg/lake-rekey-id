@@ -227,6 +227,8 @@ Initiator                                           Responder
 
 LAKE-Rekey uses the K_n and IV_n derivations of {{Section 4.3 of ADDITIONAL-MESSAGES}} without changing their labels, context encoding, output lengths or message format. That is, both additional messages required for rekeying (denoted here as message_n and message_(n+1)) are protected as specified in {{ADDITIONAL-MESSAGES}}, using the current PRK_exporter.
 
+It is worth highlighting that the message numbering defined in {{Section 4.1 of ADDITIONAL-MESSAGES}} applies to the entire LAKE session, rather than being maintained independently by each application profile. Accordingly, when multiple application profiles are used within the same session, their additional messages are expected to share a single consecutive sequence of message numbers, avoiding independent assignment or reuse of message numbers.
+
 ## Context for LAKE_KeyUpdate {#update-context}
 
 The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.
@@ -235,6 +237,8 @@ The context defined to update keys uses transcript hashes which bind the content
 TH_n = H(PLAINTEXT_n)
 TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
 ~~~~
+
+- Where PLAINTEXT_n is a CBOR Sequence containing EAD_n, as defined in {{Section 4.2 of ADDITIONAL-MESSAGES}}, and PLAINTEXT_(n+1) is a CBOR Sequence containing EAD_(n+1). Note that neither PLAINTEXT_n nor PLAINTEXT_(n+1) can be empty when using this profile, as EAD_n and EAD_(n+1) are required to complete a rekeying attempt.
 
 The context for LAKE_KeyUpdate is:
 
