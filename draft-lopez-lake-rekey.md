@@ -144,7 +144,7 @@ REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints th
 
 {{fig-negotiation}} illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder offers both rekeying variants and two DH algorithms, X25519 and P-256 (rekey_proposal = [2, 4, 1]). The Initiator selects the DH-based variant with X25519 (rekey_variant = [1, 4]). The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds).
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~aasvg
 Initiator                                            Responder
     |                     message_1                       |
     |---------------------------------------------------->|
@@ -157,7 +157,7 @@ Initiator                                            Responder
     |                                                     |
     |        DH-based rekeying with X25519 enabled        |
     |                                                     |
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 {: #fig-negotiation title="Example of LAKE-Rekey negotiation for methods 0-3 and LAKE-PSK"}
 
 ## Message Flow {#message-flow}
@@ -172,7 +172,7 @@ The LAKE-Rekey profile does not introduce an independent message-numbering seque
 
 {{fig-rekey}} shows an example where the rekey begins with n=5.
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~aasvg
 Initiator                                           Responder
     |                                                    |
     |             Initial full LAKE exchange             |
@@ -201,12 +201,12 @@ Initiator                                           Responder
     |                                                    |
     |                 Application traffic                |
     |                                                    |
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 {: #fig-rekey title="Example of LAKE-Rekey message flow with n=5 (methods 0-3 and LAKE-PSK)"}
 
 {{fig-iterations}} illustrates how successive LAKE-Rekey exchanges are protected using the PRK_exporter resulting from the preceding key update for the case with n=5. PRK_exporter[0] results from the initial LAKE exchange, and each successful rekeying exchange produces the next generation of PRK_exporter.
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~aasvg
     Additional messages       Root used for protection
 
      message_5, message_6     PRK_exporter[0]
@@ -222,7 +222,7 @@ Initiator                                           Responder
      message_9, message_10    PRK_exporter[2]
                |
               ...
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 {: #fig-iterations title="Successive LAKE-Rekey exchanges"}
 
 # Key Derivation {#key-derivation}
@@ -235,10 +235,10 @@ LAKE-Rekey uses the K_n and IV_n derivations of {{Section 4.3 of ADDITIONAL-MESS
 
 The context defined to update keys uses transcript hashes which bind the content of the rekey exchange itself to the new PRK_out, with the DH variant additionally including the new shared secret.
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 TH_n = H(PLAINTEXT_n)
 TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 - Where PLAINTEXT_n is a CBOR Sequence containing EAD_n, as defined in {{Section 4.2 of ADDITIONAL-MESSAGES}}, and PLAINTEXT_(n+1) is a CBOR Sequence containing EAD_(n+1). Note that neither PLAINTEXT_n nor PLAINTEXT_(n+1) can be empty when using this profile, as EAD_n and EAD_(n+1) are required to complete a rekeying attempt.
 
@@ -246,15 +246,15 @@ The context for LAKE_KeyUpdate is:
 
 * DH variant:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 context = << TH_(n+1), G_X'Y' >>
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 * Nonce variant:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 context = << TH_(n+1) >>
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The context provided to LAKE_KeyUpdate consist of the corresponding encoded CBOR sequence.
 
@@ -272,6 +272,7 @@ This section specifies the EAD item and its associated processing for LAKE-Rekey
 
 This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive label to be assigned by IANA. Its ead_value is mandatory and depends on the message in which the item is transported. REKEY_EAD is non-critical during the initial LAKE exchange and critical during rekeying exchanges.
 
+~~~~~~~~~~~~~~~~~~~~~~~
 | Message | Label | ead_value | Contents of ead_value |
 |:--------|:------|:----------|:----------------------|
 | message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm identifiers (if DH is offered) |
@@ -280,6 +281,7 @@ This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive la
 | message_4 or message_6 | TBD1 | rekey_error | CBOR uint: 0 |
 | message_n (rekey request) | -TBD1 | rekey_request | Raw byte string V_I |
 | message_(n+1) (rekey response) | -TBD1 | rekey_response | Raw byte string V_R |
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The integers in rekey_proposal and rekey_variant are encoded using preferred CBOR serialization inside ead_value.
 
@@ -293,7 +295,8 @@ The EAD item REKEY_EAD for a rekeying proposal is:
 
 * ead_label = TBD1
 * ead_value = rekey_proposal, which is a byte string containing a CBOR-encoded array indicating the offered rekeying variants and, optionally, a list of supported DH algorithms:
-~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_proposal = bstr .cbor (
     [0] /
     [1, * dh_alg] /
@@ -301,19 +304,21 @@ rekey_proposal = bstr .cbor (
 )
 
 dh_alg = int
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The values are defined as follows:
 
-| Value | Proposed variant(s) |
-|:------|:--------------------|
-| 0 | Nonce-based rekeying |
-| 1 | DH-based rekeying |
-| 2 | Both variants |
+~~~~~~~~~~~~~~~~~~~~~~~
+| Value |  Proposed variant(s) |
+|:------|:---------------------|
+|   0   | Nonce-based rekeying |
+|   1   | DH-based rekeying    |
+|   2   | Both variants        |
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The dh_alg values are integer identifiers from the "COSE Elliptic Curves" registry {{IANA-COSE-CURVES}} corresponding to curves suitable for ECDH key agreement (see {{Section 7.1 of RFC9053}}).
 
-If the DH-based rekeying variant is offered and no dh_alg is explicitly included in rekey_proposal, the DH algorithm specified by the selected LAKE cipher suite is implicitly offered. If the selected cipher suite does not specify a DH algorithm (e.g. whe AuthKEM is used), at least one dh_alg MUST be explicitly included in rekey_proposal.
+If the DH-based rekeying variant is offered and no dh_alg is explicitly included in rekey_proposal, the DH algorithm specified by the selected LAKE cipher suite is implicitly offered. If the selected cipher suite does not specify a DH algorithm (e.g. when AuthKEM is used), at least one dh_alg MUST be explicitly included in rekey_proposal.
 
 If the Responder does not support LAKE-Rekey or does not wish to enable it for the LAKE session, REKEY_EAD is omitted from EAD_2.
 
@@ -327,19 +332,22 @@ The EAD item REKEY_EAD for the selected rekeying variant is:
 
 * ead_label = TBD1
 * ead_value = rekey_variant, which is a byte string containing a CBOR-encoded array indicating the selected rekeying variant and, optionally, the selected DH algorithm:
-~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_variant = bstr .cbor (
     [0] /
     [1, ? dh_alg]
 )
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The values are defined as follows:
 
-| Value | Selected variant |
-|:------|:-----------------|
-| 0 | Nonce-based rekeying |
-| 1 | DH-based rekeying |
+~~~~~~~~~~~~~~~~~~~~~~~
+| Value |   Selected variant   |
+|:------|:---------------------|
+|   0   | Nonce-based rekeying |
+|   1   | DH-based rekeying    |
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The Initiator MUST NOT select a variant that was not proposed by the Responder.
 
@@ -360,12 +368,12 @@ The EAD item REKEY_EAD for the rekeying policy is:
 * ead_label = TBD1
 * ead_value = rekey_policy, which is a byte string containing a CBOR-encoded array:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_policy = bstr .cbor [
     auth_lifetime : uint,
     rekey_lifetime : uint
 ]
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 where:
 
@@ -392,9 +400,9 @@ The EAD item REKEY_EAD for a rekeying error is:
 * ead_label = TBD1
 * ead_value = rekey_error, which is a byte string containing a CBOR-encoded unsigned integer:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_error = bstr .cbor 0
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 rekey_error and rekey_policy are mutually exclusive.
 
@@ -409,12 +417,12 @@ The EAD item REKEY_EAD for a rekeying request is:
 * ead_label = -TBD1
 * ead_value = rekey_request, which is a byte string:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_request = G_X' / N_I
 
 G_X' = bstr
 N_I  = bstr
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 where:
 
@@ -434,12 +442,12 @@ The EAD item REKEY_EAD for a rekeying response is:
 * ead_label = -TBD1
 * ead_value = rekey_response, which is a byte string:
 
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 rekey_response = G_Y' / N_R
 
 G_Y' = bstr
 N_R  = bstr
-~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
 
 where:
 
@@ -549,9 +557,11 @@ If the initial LAKE exchange establishes keying material with post-quantum confi
 
 IANA is requested to allocate a new entry in the EDHOC External Authorization Data registry (or its corresponding LAKE registry name at the time of publication):
 
-| Label (absolute value) | Description | Reference |
-|:----------------------|:------------|:----------|
-| TBD1 | LAKE-Rekey (REKEY_EAD) | This document |
+~~~~~~~~~~~~~~~~~~~~~~~
+| Label (absolute value) |       Description      |   Reference   |
+|:-----------------------|:-----------------------|:--------------|
+|         TBD1           | LAKE-Rekey (REKEY_EAD) | This document |
+~~~~~~~~~~~~~~~~~~~~~~~
 
 The positive label is used in EAD_2, EAD_3, and EAD_4 or EAD_6 and its negative value is used for critical REKEY_EAD items in rekey exchanges. No new exporter labels are requested. LAKE-Rekey uses the exporter labels for message_n defined in {{ADDITIONAL-MESSAGES}} and the existing LAKE_KeyUpdate function.
 
