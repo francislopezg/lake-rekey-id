@@ -285,16 +285,15 @@ Table of Contents
    so on.  For the method defined in [AUTH-KEM], the first rekey
    exchange would consist of message_7 and message_8 if no other
    additional messages are used.  The numbering rules and sender roles
-   in [ADDITIONAL-MESSAGES] remain applicable.  The LAKE-Rekey profile
-   does not introduce an independent message-numbering sequence.
-   Consequently, additional messages defined by this profile can coexist
-   and be interleaved with additional messages defined by other
-   application profiles within the same LAKE session, provided that all
-   profiles follow a common consecutive sequence of message numbers.  In
-   particular, messages from other profiles can be exchanged between
-   rekeying attempts, while the two messages belonging to a given
-   rekeying attempt MUST remain consecutive, being coherent with the
-   lock-step mechanism defined by [ADDITIONAL-MESSAGES].
+   in [ADDITIONAL-MESSAGES] remain applicable.
+
+   The LAKE-Rekey profile does not introduce an independent message-
+   numbering sequence.  The EAD fields carried in additional messages
+   may contain EAD items defined by different application profiles,
+   allowing multiple profiles to coexist within the same LAKE session.
+   Nevertheless, the two additional messages constituting a rekeying
+   attempt MUST use consecutive messages, in accordance with the lock-
+   step mechanism defined in [ADDITIONAL-MESSAGES].
 
    Figure 2 shows an example where the rekey begins with n=5.
 
