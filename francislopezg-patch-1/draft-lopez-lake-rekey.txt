@@ -5,9 +5,9 @@
 Lightweight Authenticated Key Exchange                    F. Lopez-Gomez
 Internet-Draft                                            R. Marin-Lopez
 Intended status: Standards Track                         G. Lopez-Millan
-Expires: 11 June 2027                                 I. Alvarez-Belotto
+Expires: 12 June 2027                                 I. Alvarez-Belotto
                                                     University of Murcia
-                                                         8 December 2026
+                                                         9 December 2026
 
 
                       Re-keying Mechanism for LAKE
@@ -60,7 +60,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 11 June 2027.
+   This Internet-Draft will expire on 12 June 2027.
 
 Copyright Notice
 
@@ -355,6 +355,14 @@ Table of Contents
    message_(n+1)) are protected as specified in [ADDITIONAL-MESSAGES],
    using the current PRK_exporter.
 
+   It is worth highlighting that the message numbering defined in
+   Section 4.1 of [ADDITIONAL-MESSAGES] applies to the entire LAKE
+   session, rather than being maintained independently by each
+   application profile.  Accordingly, when multiple application profiles
+   are used within the same session, their additional messages are
+   expected to share a single consecutive sequence of message numbers,
+   avoiding independent assignment or reuse of message numbers.
+
 4.2.  Context for LAKE_KeyUpdate
 
    The context defined to update keys uses transcript hashes which bind
@@ -363,6 +371,12 @@ Table of Contents
 
    TH_n = H(PLAINTEXT_n)
    TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
+
+   *  Where PLAINTEXT_n is a CBOR Sequence containing EAD_n, as defined
+      in Section 4.2 of [ADDITIONAL-MESSAGES], and PLAINTEXT_(n+1) is a
+      CBOR Sequence containing EAD_(n+1).  Note that neither PLAINTEXT_n
+      nor PLAINTEXT_(n+1) can be empty when using this profile, as EAD_n
+      and EAD_(n+1) are required to complete a rekeying attempt.
 
    The context for LAKE_KeyUpdate is:
 
