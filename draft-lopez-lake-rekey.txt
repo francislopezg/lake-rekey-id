@@ -5,9 +5,9 @@
 Lightweight Authenticated Key Exchange                    F. Lopez-Gomez
 Internet-Draft                                            R. Marin-Lopez
 Intended status: Standards Track                         G. Lopez-Millan
-Expires: 12 June 2027                                 I. Alvarez-Belotto
+Expires: 19 June 2027                                 I. Alvarez-Belotto
                                                     University of Murcia
-                                                         9 December 2026
+                                                        16 December 2026
 
 
                       Re-keying Mechanism for LAKE
@@ -60,7 +60,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 12 June 2027.
+   This Internet-Draft will expire on 19 June 2027.
 
 Copyright Notice
 
@@ -389,7 +389,7 @@ Table of Contents
 
    context = << TH_(n+1) >>
 
-   The context provided to LAKE_KeyUpdate consist of the corresponding
+   The context provided to LAKE_KeyUpdate consists of the corresponding
    encoded CBOR sequence.
 
 4.3.  New PRK_out and PRK_exporter
