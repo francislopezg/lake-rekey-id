@@ -272,16 +272,15 @@ This section specifies the EAD item and its associated processing for LAKE-Rekey
 
 This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive label to be assigned by IANA. Its ead_value is mandatory and depends on the message in which the item is transported. REKEY_EAD is non-critical during the initial LAKE exchange and critical during rekeying exchanges.
 
-~~~~~~~~~~~~~~~~~~~~~~~
 | Message | Label | ead_value | Contents of ead_value |
 |:--------|:------|:----------|:----------------------|
-| message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm identifiers (if DH is offered) |
-| message_3 | TBD1 | rekey_variant | CBOR array: selected variant and DH algorithm identifier (if DH is selected) |
+| message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm IDs (if DH is offered) |
+| message_3 | TBD1 | rekey_variant | CBOR array: selected variant and DH algorithm ID (if DH is selected) |
 | message_4 or message_6 | TBD1 | rekey_policy | CBOR array: [auth_lifetime, rekey_lifetime] |
 | message_4 or message_6 | TBD1 | rekey_error | CBOR uint: 0 |
-| message_n (rekey request) | -TBD1 | rekey_request | Raw byte string V_I |
-| message_(n+1) (rekey response) | -TBD1 | rekey_response | Raw byte string V_R |
-~~~~~~~~~~~~~~~~~~~~~~~
+| message_n | -TBD1 | rekey_request | Raw byte string V_I (rekey request) |
+| message_(n+1) | -TBD1 | rekey_response | Raw byte string V_R (rekey response) |
+{: #tab-rekey-ead title="Summary of REKEY_EAD Labels and Values"}
 
 The integers in rekey_proposal and rekey_variant are encoded using preferred CBOR serialization inside ead_value.
 
