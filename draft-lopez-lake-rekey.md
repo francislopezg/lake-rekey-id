@@ -474,7 +474,7 @@ The content of rekey_response is determined by the previously selected rekeying 
 | message_(n+1) | rekey_response | Critical | Malformed, non-critical or incompatible variant | LAKE error; abort session |
 {: #tab-processing title="Processing of REKEY_EAD"}
 
-REKEY_EAD MUST NOT appear more than once in the same message. A message containing more than one REKEY_EAD MUST be treated as malformed.
+REKEY_EAD MUST NOT appear more than once in the same message. A message containing more than one REKEY_EAD MUST be treated as malformed. REKEY_EAD MUST NOT be used to initiate a rekeying exchange unless LAKE-Rekey was enabled during the initial LAKE exchange and has not subsequently been disabled.
 
 # Message Composition and Processing {#processing}
 
