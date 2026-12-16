@@ -763,7 +763,9 @@ Table of Contents
 
    REKEY_EAD MUST NOT appear more than once in the same message.  A
    message containing more than one REKEY_EAD MUST be treated as
-   malformed.
+   malformed.  REKEY_EAD MUST NOT be used to initiate a rekeying
+   exchange unless LAKE-Rekey was enabled during the initial LAKE
+   exchange and has not subsequently been disabled.
 
 6.  Message Composition and Processing
 
