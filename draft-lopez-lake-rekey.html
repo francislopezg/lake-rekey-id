@@ -1588,17 +1588,59 @@ context = &lt;&lt; TH_(n+1) &gt;&gt;
       </h2>
 <p id="section-5-1">This section specifies the EAD item and its associated processing for LAKE-Rekey, following <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.8" class="relref">Section 3.8</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive label to be assigned by IANA. Its ead_value is mandatory and depends on the message in which the item is transported. REKEY_EAD is non-critical during the initial LAKE exchange and critical during rekeying exchanges.<a href="#section-5-2" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-5-3">
-<pre>
-| Message | Label | ead_value | Contents of ead_value |
-|:--------|:------|:----------|:----------------------|
-| message_2 | TBD1 | rekey_proposal | CBOR array: offered variants and DH algorithm identifiers (if DH is offered) |
-| message_3 | TBD1 | rekey_variant | CBOR array: selected variant and DH algorithm identifier (if DH is selected) |
-| message_4 or message_6 | TBD1 | rekey_policy | CBOR array: [auth_lifetime, rekey_lifetime] |
-| message_4 or message_6 | TBD1 | rekey_error | CBOR uint: 0 |
-| message_n (rekey request) | -TBD1 | rekey_request | Raw byte string V_I |
-| message_(n+1) (rekey response) | -TBD1 | rekey_response | Raw byte string V_R |
-</pre><a href="#section-5-3" class="pilcrow">¶</a>
+<span id="name-summary-of-rekey_ead-labels"></span><div id="tab-rekey-ead">
+<table class="center" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-summary-of-rekey_ead-labels" class="selfRef">Summary of REKEY_EAD Labels and Values</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Message</th>
+            <th class="text-left" rowspan="1" colspan="1">Label</th>
+            <th class="text-left" rowspan="1" colspan="1">ead_value</th>
+            <th class="text-left" rowspan="1" colspan="1">Contents of ead_value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_2</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_proposal</td>
+            <td class="text-left" rowspan="1" colspan="1">CBOR array: offered variants and DH algorithm IDs (if DH is offered)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_3</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_variant</td>
+            <td class="text-left" rowspan="1" colspan="1">CBOR array: selected variant and DH algorithm ID (if DH is selected)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_policy</td>
+            <td class="text-left" rowspan="1" colspan="1">CBOR array: [auth_lifetime, rekey_lifetime]</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
+            <td class="text-left" rowspan="1" colspan="1">TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_error</td>
+            <td class="text-left" rowspan="1" colspan="1">CBOR uint: 0</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_n</td>
+            <td class="text-left" rowspan="1" colspan="1">-TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_request</td>
+            <td class="text-left" rowspan="1" colspan="1">Raw byte string V_I (rekey request)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">message_(n+1)</td>
+            <td class="text-left" rowspan="1" colspan="1">-TBD1</td>
+            <td class="text-left" rowspan="1" colspan="1">rekey_response</td>
+            <td class="text-left" rowspan="1" colspan="1">Raw byte string V_R (rekey response)</td>
+          </tr>
+        </tbody>
+      </table>
 </div>
 <p id="section-5-4">The integers in rekey_proposal and rekey_variant are encoded using preferred CBOR serialization inside ead_value.<a href="#section-5-4" class="pilcrow">¶</a></p>
 <p id="section-5-5">The absence of REKEY_EAD from a successfully authenticated rekey response indicates that LAKE-Rekey is disabled for the current LAKE session, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>.<a href="#section-5-5" class="pilcrow">¶</a></p>
