@@ -273,7 +273,7 @@ Table of Contents
 
    A LAKE-Rekey exchange consists of two consecutive additional
    messages.  The request contains REKEY_EAD carrying the Initiator's
-   contribution to deriving new keying material, V_I.  If the Responder
+   contribution to the new keying material, V_I.  If the Responder
    accepts the request, the response contains REKEY_EAD carrying the
    Responder's contribution, V_R.  Otherwise, the Responder omits
    REKEY_EAD from the response, and LAKE-Rekey is disabled for the
@@ -627,9 +627,8 @@ Table of Contents
    Upon sending or successfully processing rekey_error, the
    corresponding endpoint MUST disable LAKE-Rekey for the current LAKE
    session.  The initial LAKE exchange is not aborted solely as a
-   consequence of rekey_error.  The current keys are not weakened by
-   disabling LAKE-Rekey, but their renewal is limited to a new full LAKE
-   exchange.
+   consequence of rekey_error.  A new full LAKE exchange is required to
+   enable LAKE-Rekey again.
 
 5.5.  rekey_request
 
@@ -748,7 +747,7 @@ Table of Contents
    |             |              |           |             |on both       |
    |             |              |           |             |endpoints     |
    +-------------+--------------+-----------+-------------+--------------+
-   |message_(n+1)|None          |N/A        |Absent from  |LAKE-Rekey    |
+   |message_(n+1)|rekey_response|Critical   |Absent from  |LAKE-Rekey    |
    |             |              |           |an           |disabled; LAKE|
    |             |              |           |authenticated|exchange      |
    |             |              |           |response     |continues     |
@@ -922,8 +921,8 @@ Table of Contents
    adversary to derive the message protection keys, decrypt the
    exchanged nonces from recorded messages, and compute the new PRK_out.
    Since the variant is fixed per session, applications requiring
-   protection against a compromise of PRK_out SHOULD ensure that the DH-
-   based variant is offered and selected.
+   Perfect Forward Secrecy (PFS) SHOULD ensure that the DH-based variant
+   is offered and selected.
 
 8.3.  Nonces
 
