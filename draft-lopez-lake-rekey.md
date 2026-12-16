@@ -162,7 +162,7 @@ Initiator                                            Responder
 
 ## Message Flow {#message-flow}
 
-A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution to deriving new keying material, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, and LAKE-Rekey is disabled for the session, as specified in {{rekey-response}}. Both messages are protected using the PRK_exporter derived from the same current PRK_out.
+A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution to the new keying material, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, and LAKE-Rekey is disabled for the session, as specified in {{rekey-response}}. Both messages are protected using the PRK_exporter derived from the same current PRK_out.
 
 In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.
 
@@ -405,7 +405,7 @@ rekey_error = bstr .cbor 0
 
 rekey_error and rekey_policy are mutually exclusive.
 
-Upon sending or successfully processing rekey_error, the corresponding endpoint MUST disable LAKE-Rekey for the current LAKE session. The initial LAKE exchange is not aborted solely as a consequence of rekey_error. The current keys are not weakened by disabling LAKE-Rekey, but their renewal is limited to a new full LAKE exchange.
+Upon sending or successfully processing rekey_error, the corresponding endpoint MUST disable LAKE-Rekey for the current LAKE session. The initial LAKE exchange is not aborted solely as a consequence of rekey_error. A new full LAKE exchange is required to enable LAKE-Rekey again.
 
 ## rekey_request {#rekey-request}
 
@@ -470,7 +470,7 @@ The content of rekey_response is determined by the previously selected rekeying 
 | message_n | rekey_request | Critical | Valid | Responder composes message_(n+1) |
 | message_n | rekey_request | Critical | Absent, malformed, non-critical or incompatible variant | LAKE error; abort session |
 | message_(n+1) | rekey_response | Critical | Valid | LAKE_KeyUpdate on both endpoints |
-| message_(n+1) | None | N/A | Absent from an authenticated response | LAKE-Rekey disabled; LAKE exchange continues |
+| message_(n+1) | rekey_response | Critical | Absent from an authenticated response | LAKE-Rekey disabled; LAKE exchange continues |
 | message_(n+1) | rekey_response | Critical | Malformed, non-critical or incompatible variant | LAKE error; abort session |
 {: #tab-processing title="Processing of REKEY_EAD"}
 
@@ -543,7 +543,7 @@ The DH variant incorporates a freshly established shared secret. Against an atta
 
 LAKE-Rekey does not guarantee recovery from active compromise of the current PRK_out, since an adversary able to forge the additional messages could impersonate an endpoint.
 
-In the nonce variant, compromise of the current PRK_out allows an adversary to derive the message protection keys, decrypt the exchanged nonces from recorded messages, and compute the new PRK_out. Since the variant is fixed per session, applications requiring protection against a compromise of PRK_out SHOULD ensure that the DH-based variant is offered and selected.
+In the nonce variant, compromise of the current PRK_out allows an adversary to derive the message protection keys, decrypt the exchanged nonces from recorded messages, and compute the new PRK_out. Since the variant is fixed per session, applications requiring Perfect Forward Secrecy (PFS) SHOULD ensure that the DH-based variant is offered and selected.
 
 ## Nonces
 
