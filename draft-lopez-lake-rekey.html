@@ -1278,7 +1278,7 @@ svg {
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-rekeying-lake-when-used-to-" class="internal xref">Rekeying LAKE when Used to Generate OSCORE Contexts</a></p>
+            <p id="section-toc.1-1.11.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-rekeying-lake-when-used-to-" class="internal xref">Rekeying LAKE when Used to Generate OSCORE Security Contexts</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
             <p id="section-toc.1-1.12.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
@@ -1345,7 +1345,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         </h3>
 <p id="section-3.2-1">The Responder indicates its willingness to use LAKE-Rekey by including REKEY_EAD in EAD_2, as specified in <a href="#rekey-proposal" class="auto internal xref">Section 5.1</a>. The Initiator indicates its acceptance by including REKEY_EAD in EAD_3, as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>. The Initiator selects a variant that was proposed by the Responder, that it supports, and that is permitted by its local policy and the selected cipher suite, as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.2-2">REKEY_EAD is non-critical during the initial LAKE exchange to allow endpoints that do not implement LAKE-Rekey to ignore the offer. If REKEY_EAD is absent from either EAD_2 or EAD_3, LAKE-Rekey is not enabled for the session.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.2-3"><a href="#fig-negotiation" class="auto internal xref">Figure 1</a> illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder offers both rekeying variants and two DH algorithms, X25519 and P-256 (rekey_proposal = [2, 4, 1]). The Initiator selects the DH-based variant with X25519 (rekey_variant = [1, 4]). The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds).<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.2-3"><a href="#fig-negotiation" class="auto internal xref">Figure 1</a> illustrates an example of LAKE-Rekey negotiation during the initial LAKE exchange. The Responder sends rekey_proposal = [2, 4, 1], offering both rekeying variants (2) and two DH algorithms, X25519 (4) and P-256 (1). The Initiator replies with rekey_variant = [1, 4], selecting the DH-based variant with X25519. The Responder also specifies a rekeying policy with an authentication lifetime of 24 hours (86400 seconds) and a rekeying lifetime of 1 hour (3600 seconds). After 24 hours, a new full LAKE exchange is required, regardless of rekeying.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <span id="name-example-of-lake-rekey-negot"></span><div id="fig-negotiation">
 <figure id="figure-1">
           <div id="section-3.2-4.1">
@@ -1395,7 +1395,7 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <h3 id="name-message-flow">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-message-flow" class="section-name selfRef">Message Flow</a>
         </h3>
-<p id="section-3.3-1">A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>. Both messages are protected using the PRK_exporter derived from the same current PRK_out.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">A LAKE-Rekey exchange consists of two consecutive additional messages. The request contains REKEY_EAD carrying the Initiator's contribution to the new keying material, V_I. If the Responder accepts the request, the response contains REKEY_EAD carrying the Responder's contribution, V_R. Otherwise, the Responder omits REKEY_EAD from the response, and LAKE-Rekey is disabled for the session, as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a>. Both messages are protected using the PRK_exporter derived from the same current PRK_out.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.3-2">In the DH variant, V_I and V_R are fresh ephemeral public keys, G_X' and G_Y'. In the nonce variant, they are fresh nonces, N_I and N_R.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 <p id="section-3.3-3">As an example, for methods with only four messages, if no other additional messages are used, the first rekey exchange consists of message_5 and message_6, the second of message_7 and message_8, and so on. For the method defined in <span>[<a href="#AUTH-KEM" class="cite xref">AUTH-KEM</a>]</span>, the first rekey exchange would consist of message_7 and message_8 if no other additional messages are used. The numbering rules and sender roles in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span> remain applicable.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
 <p id="section-3.3-4">The LAKE-Rekey profile does not introduce an independent message-numbering sequence. The EAD fields carried in additional messages may contain EAD items defined by different application profiles, allowing multiple profiles to coexist within the same LAKE session. Nevertheless, the two additional messages constituting a rekeying attempt <span class="bcp14">MUST</span> use consecutive messages, in accordance with the lock-step mechanism defined in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
@@ -1542,7 +1542,7 @@ TH_(n+1) = H(TH_n, PLAINTEXT_(n+1))
 </div>
 <ul class="normal">
 <li class="normal" id="section-4.2-3.1">
-            <p id="section-4.2-3.1.1">Where PLAINTEXT_n is a CBOR Sequence containing EAD_n, as defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.2" class="relref">Section 4.2</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, and PLAINTEXT_(n+1) is a CBOR Sequence containing EAD_(n+1). Note that neither PLAINTEXT_n nor PLAINTEXT_(n+1) can be empty when using this profile, as EAD_n and EAD_(n+1) are required to complete a rekeying attempt.<a href="#section-4.2-3.1.1" class="pilcrow">¶</a></p>
+            <p id="section-4.2-3.1.1">Where PLAINTEXT_n is a CBOR Sequence containing EAD_n, as defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.2" class="relref">Section 4.2</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>, and PLAINTEXT_(n+1) is a CBOR Sequence containing EAD_(n+1). Note that neither PLAINTEXT_n nor PLAINTEXT_(n+1) can be empty in a successful rekeying exchange, as EAD_n and EAD_(n+1) are required to complete it.<a href="#section-4.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-4.2-4">The context for LAKE_KeyUpdate is:<a href="#section-4.2-4" class="pilcrow">¶</a></p>
@@ -1586,7 +1586,7 @@ context = &lt;&lt; TH_(n+1) &gt;&gt;
       <h2 id="name-ead-item-for-lake-rekey">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-ead-item-for-lake-rekey" class="section-name selfRef">EAD Item for LAKE-Rekey</a>
       </h2>
-<p id="section-5-1">This section specifies the EAD item and its associated processing for LAKE-Rekey, following <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.8" class="relref">Section 3.8</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">This section specifies the EAD item and its associated processing for LAKE-Rekey, following <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.8" class="relref">Section 3.8</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>. The ead_value structures are defined using CDDL <span>[<a href="#RFC8610" class="cite xref">RFC8610</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">This document defines a single EAD item, REKEY_EAD. TBD1 denotes the positive label to be assigned by IANA. Its ead_value is mandatory and depends on the message in which the item is transported. REKEY_EAD is non-critical during the initial LAKE exchange and critical during rekeying exchanges.<a href="#section-5-2" class="pilcrow">¶</a></p>
 <span id="name-summary-of-rekey_ead-labels"></span><div id="tab-rekey-ead">
 <table class="center" id="table-1">
@@ -1719,7 +1719,7 @@ rekey_variant = bstr .cbor (
 </pre><a href="#section-5.2-7" class="pilcrow">¶</a>
 </div>
 <p id="section-5.2-8">The Initiator <span class="bcp14">MUST NOT</span> select a variant that was not proposed by the Responder.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
-<p id="section-5.2-9">If rekey_variant is malformed or contains an invalid selection of the rekeying variant or DH algorithm, the Responder <span class="bcp14">MUST</span> indicate the negotiation failure using rekey_error as specified in <a href="#rekey-error" class="auto internal xref">Section 5.4</a>, provided that the initial LAKE exchange otherwise completes successfully.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">If rekey_variant is malformed or contains an invalid selection of the rekeying variant or DH algorithm, the Responder <span class="bcp14">MUST</span> indicate the negotiation failure using rekey_error as specified in <a href="#rekey-error" class="auto internal xref">Section 5.4</a>, provided that the initial LAKE exchange otherwise completes successfully. The LAKE session is not affected: only LAKE-Rekey is disabled.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <p id="section-5.2-10">If the Initiator does not support LAKE-Rekey or none of the proposed variants is acceptable, the Initiator omits REKEY_EAD from EAD_3. The Initiator <span class="bcp14">MUST NOT</span> include REKEY_EAD in EAD_3 if REKEY_EAD was not received in EAD_2.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
 <p id="section-5.2-11">The selected rekeying variant applies to all subsequent rekeying exchanges within the same LAKE session.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
 </section>
@@ -1814,7 +1814,7 @@ N_I  = bstr
 <p id="section-5.5-5">where:<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.5-6.1">
-            <p id="section-5.5-6.1.1">G_X' represents the freshly generated ephemeral Diffie-Hellman public key of the Initiator, encoded using the compact representation specified in <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.7" class="relref">Section 3.7</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5.5-6.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.5-6.1.1">G_X' represents the Initiator's ephemeral public key, taken from a fresh key pair generated using the Diffie-Hellman algorithm selected in rekey_variant, independently of the key pair of G_X in message_1, and encoded using the compact representation specified in <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.7" class="relref">Section 3.7</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5.5-6.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-6.2">
             <p id="section-5.5-6.2.1">N_I is a freshly generated nonce of the Initiator.<a href="#section-5.5-6.2.1" class="pilcrow">¶</a></p>
@@ -1850,7 +1850,7 @@ N_R  = bstr
 <p id="section-5.6-5">where:<a href="#section-5.6-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.6-6.1">
-            <p id="section-5.6-6.1.1">G_Y' represents the freshly generated ephemeral Diffie-Hellman public key of the Responder, encoded using the compact representation specified in <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.7" class="relref">Section 3.7</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5.6-6.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.6-6.1.1">G_Y' represents the Responder's ephemeral public key, taken from a fresh key pair generated using the Diffie-Hellman algorithm selected in rekey_variant, independently of the key pair of G_Y in message_2, and encoded using the compact representation specified in <span><a href="https://rfc-editor.org/rfc/rfc9528#section-3.7" class="relref">Section 3.7</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>.<a href="#section-5.6-6.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.6-6.2">
             <p id="section-5.6-6.2.1">N_R is a freshly generated nonce of the Responder.<a href="#section-5.6-6.2.1" class="pilcrow">¶</a></p>
@@ -1864,9 +1864,104 @@ N_R  = bstr
         <h3 id="name-common-processing-rules">
 <a href="#section-5.7" class="section-number selfRef">5.7. </a><a href="#name-common-processing-rules" class="section-name selfRef">Common Processing Rules</a>
         </h3>
-<p id="section-5.7-1">REKEY_EAD <span class="bcp14">MUST NOT</span> appear more than once in the same message. During the initial LAKE exchange, REKEY_EAD is non-critical. If it is not recognized, it is ignored and LAKE-Rekey is disabled. A failure to process rekey_variant contained in EAD_3 is handled as specified in <a href="#rekey-variant" class="auto internal xref">Section 5.2</a>.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
-<p id="section-5.7-2">During a rekeying exchange, REKEY_EAD <span class="bcp14">MUST</span> be critical when present. If REKEY_EAD is absent from a message expected to carry a rekey_request, or if REKEY_EAD is malformed, non-critical, present in an unexpected message, or incompatible with the selected variant, the receiving endpoint <span class="bcp14">MUST</span> send a LAKE error message and abort the LAKE session, as specified in <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. The absence of REKEY_EAD from a successfully authenticated and processed message_(n+1) in response to a rekey_request is handled as specified in <a href="#rekey-response" class="auto internal xref">Section 5.6</a> and is not a processing error.<a href="#section-5.7-2" class="pilcrow">¶</a></p>
-<p id="section-5.7-3">REKEY_EAD <span class="bcp14">MUST NOT</span> be used to initiate a rekeying exchange unless LAKE-Rekey was enabled during the initial LAKE exchange and has not subsequently been disabled.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
+<p id="section-5.7-1"><a href="#tab-processing" class="auto internal xref">Table 2</a> summarizes the criticality of REKEY_EAD and its processing in each message.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
+<span id="name-processing-of-rekey_ead"></span><div id="tab-processing">
+<table class="center" id="table-2">
+          <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-processing-of-rekey_ead" class="selfRef">Processing of REKEY_EAD</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Message</th>
+              <th class="text-left" rowspan="1" colspan="1">REKEY_EAD content</th>
+              <th class="text-left" rowspan="1" colspan="1">Criticality</th>
+              <th class="text-left" rowspan="1" colspan="1">Condition</th>
+              <th class="text-left" rowspan="1" colspan="1">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_2</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_proposal</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Absent or not recognized</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE-Rekey not enabled</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_3</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_variant</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Absent</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE-Rekey not enabled</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_3</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_variant</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Malformed or invalid selection</td>
+              <td class="text-left" rowspan="1" colspan="1">Responder sends rekey_error; LAKE exchange continues</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_policy</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Present</td>
+              <td class="text-left" rowspan="1" colspan="1">Policy applies to the session</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_policy</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Absent</td>
+              <td class="text-left" rowspan="1" colspan="1">Default values apply</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_4 or message_6</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_error</td>
+              <td class="text-left" rowspan="1" colspan="1">Non-critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Sent or processed</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE-Rekey disabled; LAKE exchange continues</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_n</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_request</td>
+              <td class="text-left" rowspan="1" colspan="1">Critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Valid</td>
+              <td class="text-left" rowspan="1" colspan="1">Responder composes message_(n+1)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_n</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_request</td>
+              <td class="text-left" rowspan="1" colspan="1">Critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Absent, malformed, non-critical or incompatible variant</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE error; abort session</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_(n+1)</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_response</td>
+              <td class="text-left" rowspan="1" colspan="1">Critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Valid</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE_KeyUpdate on both endpoints</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_(n+1)</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_response</td>
+              <td class="text-left" rowspan="1" colspan="1">Critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Absent from an authenticated response</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE-Rekey disabled; LAKE exchange continues</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">message_(n+1)</td>
+              <td class="text-left" rowspan="1" colspan="1">rekey_response</td>
+              <td class="text-left" rowspan="1" colspan="1">Critical</td>
+              <td class="text-left" rowspan="1" colspan="1">Malformed, non-critical or incompatible variant</td>
+              <td class="text-left" rowspan="1" colspan="1">LAKE error; abort session</td>
+            </tr>
+          </tbody>
+        </table>
+</div>
+<p id="section-5.7-3">REKEY_EAD <span class="bcp14">MUST NOT</span> appear more than once in the same message. A message containing more than one REKEY_EAD <span class="bcp14">MUST</span> be treated as malformed. REKEY_EAD <span class="bcp14">MUST NOT</span> be used to initiate a rekeying exchange unless LAKE-Rekey was enabled during the initial LAKE exchange and has not subsequently been disabled.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1885,7 +1980,7 @@ N_R  = bstr
 <p id="section-6.1-1">The Initiator <span class="bcp14">MUST</span>:<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.1-2">
 <li id="section-6.1-2.1">
-            <p id="section-6.1-2.1.1">Determine the next allowed additional message number n according to the application profile and additional-message rules.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-6.1-2.1.1">Take n as the next additional message number, according to the application profile and the numbering rules of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.1-2.2">
             <p id="section-6.1-2.2.1">For the DH variant, generate a fresh ephemeral key pair and encode the public key G_X' as V_I. For the nonce variant, generate a fresh N_I and use it as V_I.<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
@@ -1977,7 +2072,7 @@ N_R  = bstr
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-termination-and-state-manag" class="section-name selfRef">Termination and State Management</a>
       </h2>
 <p id="section-7-1">Error handling and session abortion follow Sections <a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.5" class="relref">4.5</a> and <a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.7" class="relref">4.7</a> of <span>[<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. If the Initiator fails to receive message_(n+1) after exhausting the retransmission procedure, it <span class="bcp14">MUST</span> abort the LAKE session. Upon abortion, keying material is discarded and applications are notified as specified in <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.7" class="relref">Section 4.7</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. A new full LAKE exchange is required before another LAKE-Rekey exchange can take place.<a href="#section-7-1" class="pilcrow">¶</a></p>
-<p id="section-7-2">Retransmission and deduplication follow <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.8" class="relref">Section 4.8</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. Retransmissions <span class="bcp14">MUST NOT</span> result in additional invocations of LAKE_KeyUpdate or in protection of different plaintexts with the same K_n and IV_n. The Responder <span class="bcp14">MUST</span> retransmit the previously composed rejection response when required by the retransmission and deduplication procedures, even after disabling LAKE-Rekey.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<p id="section-7-2">Retransmission and deduplication follow <span><a href="https://datatracker.ietf.org/doc/html/draft-selma-lake-additional-messages-00#section-4.8" class="relref">Section 4.8</a> of [<a href="#ADDITIONAL-MESSAGES" class="cite xref">ADDITIONAL-MESSAGES</a>]</span>. Retransmissions <span class="bcp14">MUST NOT</span> result in additional invocations of LAKE_KeyUpdate or in protection of different plaintexts with the same K_n and IV_n. The Responder <span class="bcp14">MUST</span> retransmit the previously composed message_(n+1), whether it carries a rekey_response or is a rejection, when required by the retransmission and deduplication procedures, even after invoking LAKE_KeyUpdate or disabling LAKE-Rekey. The Responder retains the previous PRK_exporter until it successfully processes a message protected with the new keying material, so that it can process a retransmitted message_n.<a href="#section-7-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security">
@@ -2002,7 +2097,7 @@ N_R  = bstr
 <p id="section-8.2-1">Both variants evolve the PRK_out through a one-way key derivation function. Subject to secure removal of obsolete keying material, compromise of a later root does not directly reveal earlier roots.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">The DH variant incorporates a freshly established shared secret. Against an attacker that learns the preceding PRK_out but does not learn the fresh DH shared secret or either ephemeral private key, the DH contribution can protect the new PRK_out from derivation, assuming the security of the DH algorithm and the KDF construction.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 <p id="section-8.2-3">LAKE-Rekey does not guarantee recovery from active compromise of the current PRK_out, since an adversary able to forge the additional messages could impersonate an endpoint.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
-<p id="section-8.2-4">In the nonce variant, compromise of the current PRK_out allows an adversary to derive the message protection keys, decrypt the exchanged nonces from recorded messages, and compute the new PRK_out.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+<p id="section-8.2-4">In the nonce variant, compromise of the current PRK_out allows an adversary to derive the message protection keys, decrypt the exchanged nonces from recorded messages, and compute the new PRK_out. Since the variant is fixed per session, applications requiring Perfect Forward Secrecy (PFS) <span class="bcp14">SHOULD</span> ensure that the DH-based variant is offered and selected.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="nonces">
@@ -2154,13 +2249,13 @@ N_R  = bstr
 </div>
 </section>
 </div>
-<div id="rekeying-lake-when-used-to-generate-oscore-contexts">
+<div id="rekeying-lake-when-used-to-generate-oscore-security-contexts">
 <section id="appendix-A">
       <h2 id="name-rekeying-lake-when-used-to-">
-<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-rekeying-lake-when-used-to-" class="section-name selfRef">Rekeying LAKE when Used to Generate OSCORE Contexts</a>
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-rekeying-lake-when-used-to-" class="section-name selfRef">Rekeying LAKE when Used to Generate OSCORE Security Contexts</a>
       </h2>
 <p id="appendix-A-1">When LAKE is used to establish OSCORE Security Contexts, a successful LAKE-Rekey exchange derives a new PRK_exporter. The new OSCORE Master Secret and Master Salt are obtained using the exporter as specified in <span><a href="https://rfc-editor.org/rfc/rfc9528#appendix-A.1" class="relref">Appendix A.1</a> of [<a href="#RFC9528" class="cite xref">RFC9528</a>]</span>, with the new PRK_out.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<p id="appendix-A-2">The Sender ID, Recipient ID and ID Context (if present) can remain unchanged when the new keying material is used, as in the key update approach of <span>[<a href="#KUDOS" class="cite xref">KUDOS</a>]</span>. This does not imply reuse of the old OSCORE sender sequence number or replay window with the new context; OSCORE context initialization and security requirements apply.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">The Sender ID, Recipient ID and ID Context (if present) can remain unchanged when the new keying material is used, as in the key update approach of <span>[<a href="#KUDOS" class="cite xref">KUDOS</a>]</span>. This does not imply reuse of the old OSCORE sender sequence number or replay window with the new context; OSCORE Security Context initialization and security requirements apply.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
 <p id="appendix-A-3">When OSCORE Security Contexts are established without LAKE, OSCORE-KUDOS <span>[<a href="#KUDOS" class="cite xref">KUDOS</a>]</span> can be used to update them. When OSCORE Security Contexts are established using LAKE with LAKE-Rekey enabled, either LAKE-Rekey or OSCORE-KUDOS can be used to refresh the OSCORE keying material. A comparison between the original EDHOC-Rekey mechanism and OSCORE-KUDOS is presented in <span>[<a href="#EDHOC-REKEY" class="cite xref">EDHOC-REKEY</a>]</span>.<a href="#appendix-A-3" class="pilcrow">¶</a></p>
 <p id="appendix-A-4">In scenarios where LAKE is used for key establishment and OSCORE-KUDOS is not applicable, such as when LAKE is used as a KMP in IEEE 802.15.9 <span>[<a href="#IEEE802.15.9a" class="cite xref">IEEE802.15.9a</a>]</span>, LAKE-Rekey provides a mechanism for refreshing the underlying LAKE keying material without performing a new full LAKE exchange.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 </section>
