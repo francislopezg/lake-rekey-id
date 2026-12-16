@@ -256,7 +256,7 @@ context = << TH_(n+1), G_X'Y' >>
 context = << TH_(n+1) >>
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-The context provided to LAKE_KeyUpdate consist of the corresponding encoded CBOR sequence.
+The context provided to LAKE_KeyUpdate consists of the corresponding encoded CBOR sequence.
 
 ## New PRK_out and PRK_exporter
 
