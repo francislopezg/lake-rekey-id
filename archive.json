@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T17:59:01.199380+00:00",
+  "timestamp": "2026-12-17T04:20:00.194136+00:00",
   "repo": "francislopezg/lake-rekey-id",
   "labels": [
     {
@@ -68,7 +68,7 @@
       "labels": [],
       "body": "Reviewing the content of the full I-D.",
       "createdAt": "2026-12-04T11:29:50Z",
-      "updatedAt": "2026-12-09T10:37:44Z",
+      "updatedAt": "2026-12-16T21:03:26Z",
       "baseRepository": "francislopezg/lake-rekey-id",
       "baseRefName": "main",
       "baseRefOid": "4bb59e544f9d962ff0cb8cd176906b2606c30b41",
@@ -154,6 +154,73 @@
           "createdAt": "2026-12-09T09:08:07Z",
           "updatedAt": "2026-12-09T09:08:07Z",
           "comments": []
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "PR_kwDOWGiZJc8AAAABXYSIBg",
+      "title": "Proposed update draft-lopez-lake-rekey.md",
+      "url": "https://github.com/francislopezg/lake-rekey-id/pull/2",
+      "state": "MERGED",
+      "author": "ivalvare11",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "The most significant change is explaining section 5.7 by means of a summary table.",
+      "createdAt": "2026-12-16T11:32:11Z",
+      "updatedAt": "2026-12-16T21:03:02Z",
+      "baseRepository": "francislopezg/lake-rekey-id",
+      "baseRefName": "main",
+      "baseRefOid": "a2ed3e787f78a1289a17e1aea6cf2ea07a31bcfa",
+      "headRepository": "francislopezg/lake-rekey-id",
+      "headRefName": "ivalvare11-patch-1",
+      "headRefOid": "d0f0f05bfff544de4e25e89f00c6982075f3dff4",
+      "closedAt": "2026-12-16T21:02:51Z",
+      "mergedAt": "2026-12-16T21:02:51Z",
+      "mergedBy": "francislopezg",
+      "mergeCommit": {
+        "oid": "08aa8ac88fdce266b5f3ca5d59c46cd2197f9025"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOWGiZJc8AAAABe7ZV9Q",
+          "commit": {
+            "abbreviatedOid": "dc9646c"
+          },
+          "author": "francislopezg",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-16T11:50:12Z",
+          "updatedAt": "2026-12-16T12:00:07Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "Proposed rewording: The request contains REKEY_EAD carrying the Initiator's contribution to the new keying material.",
+              "createdAt": "2026-12-16T11:50:12Z",
+              "updatedAt": "2026-12-16T12:00:07Z"
+            },
+            {
+              "originalPosition": 50,
+              "body": "prefer the old version: A new full LAKE exchange is required to enable LAKE-Rekey again. It means that to make LAKE-Rekey usable again, we need a new full LAKE exchange.",
+              "createdAt": "2026-12-16T11:51:13Z",
+              "updatedAt": "2026-12-16T12:00:07Z"
+            },
+            {
+              "originalPosition": 93,
+              "body": "What about:\n| message_(n+1) | rekey_response | Critical | Absent from an authenticated response | LAKE-Rekey disabled; LAKE exchange continues |\nLo digo porque en la l\u00ednea 468 pone absent tambi\u00e9n y se trata as\u00ed",
+              "createdAt": "2026-12-16T11:53:35Z",
+              "updatedAt": "2026-12-16T12:00:07Z"
+            },
+            {
+              "originalPosition": 124,
+              "body": "applications requiring Perfect Forward Secrecy (PFS) SHOULD ensure",
+              "createdAt": "2026-12-16T11:59:45Z",
+              "updatedAt": "2026-12-16T12:00:07Z"
+            }
+          ]
         }
       ]
     }
